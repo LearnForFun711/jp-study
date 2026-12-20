@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "日語基礎離線溫習室",
+  "short_name": "日語溫習室",
+  "description": "平假名・片假名・發音規則・N5/N4 文法句型・日本旅行會話與離線溫習指南",
+  "lang": "zh-Hant",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8f7f4",
+  "theme_color": "#2b4162",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

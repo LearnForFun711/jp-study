@@ -1101,6 +1101,35 @@
     .toast.show { opacity: 0.94; transform: translateX(-50%) translateY(0); }
 
     /* Help icon button & guide modal */
+    .exit-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      background: var(--surface);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .exit-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .help-icon-btn {
       appearance: none;
       width: 32px;
@@ -1172,15 +1201,17 @@
   <div id="map-view">
     <header class="game-header">
       <div class="header-inner">
-        <div class="brand">
-          <div class="brand-title">
-            <img class="ui-icon" src="./assets/icons/brush-fude.svg" alt="">
-            <span>日語闖關練習室</span>
+        <div class="header-left">
+          <a class="exit-btn" href="./index.html" aria-label="退出並返回溫習室" title="返回溫習室">← 退出</a>
+          <div class="brand">
+            <div class="brand-title">
+              <img class="ui-icon" src="./assets/icons/brush-fude.svg" alt="">
+              <span>日語闖關練習室</span>
+            </div>
+            <div class="brand-sub">寫・選・配對・離線筆順特訓</div>
           </div>
-          <div class="brand-sub">寫・選・配對・離線筆順特訓</div>
         </div>
         <div class="header-stats">
-          <a class="pill-btn" href="./index.html">← 返回溫習室</a>
           <span class="stat-chip streak" title="連續打卡日數">
             <img class="ui-icon ui-icon-sm" src="./assets/icons/streak-lantern.svg" alt="">
             <span id="stat-streak">0 日</span>
@@ -1257,7 +1288,7 @@
   <div id="session-view" class="session-shell" hidden>
     <header class="session-topbar">
       <div class="session-topbar-inner">
-        <button type="button" class="btn btn-ghost" id="btn-exit-session" style="padding:6px 10px;min-height:34px;">退出</button>
+        <button type="button" class="exit-btn" id="btn-exit-session">← 退出</button>
         <button type="button" class="btn btn-ghost" id="btn-prev-ex" style="padding:6px 9px;min-height:34px;" disabled>上一題</button>
         <div class="progress-track">
           <div class="progress-fill" id="session-progress-fill"></div>
@@ -1298,7 +1329,7 @@
   <div id="timed-view" class="session-shell" hidden>
     <header class="session-topbar">
       <div class="session-topbar-inner">
-        <button type="button" class="btn btn-ghost" id="btn-exit-timed" style="padding:6px 10px;min-height:34px;">返回</button>
+        <button type="button" class="exit-btn" id="btn-exit-timed">← 退出</button>
         <div class="progress-track">
           <div class="progress-fill" id="timed-timer-fill" style="width:100%;"></div>
         </div>
@@ -1325,6 +1356,9 @@
   <!-- ==================== HELP GUIDE MODAL ==================== -->
   <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="modal-box help-modal-box">
+      <div style="margin-bottom:10px;">
+        <button type="button" class="exit-btn" id="help-modal-top-close" aria-label="退出使用說明">← 退出</button>
+      </div>
       <h3 id="help-title">
         <img class="ui-icon" src="./assets/icons/brush-fude.svg" alt="">
         <span>使用說明 — 日語闖關練習室</span>
@@ -3442,6 +3476,9 @@
         helpModal.classList.add("open");
       });
       document.getElementById("help-modal-close").addEventListener("click", function () {
+        helpModal.classList.remove("open");
+      });
+      document.getElementById("help-modal-top-close").addEventListener("click", function () {
         helpModal.classList.remove("open");
       });
       helpModal.addEventListener("click", function (e) {

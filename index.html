@@ -813,7 +813,7 @@
       </div>
       <div class="header-controls">
         <a class="pill-btn active" id="btn-game" href="./game.html">闖關練習室</a>
-        <a class="pill-btn" id="btn-pdf" href="./japanese_foundation_study_guide.pdf" target="_blank" rel="noopener">溫習指南 PDF</a>
+        <a class="pill-btn" id="btn-pdf" href="./pdf.html">溫習指南 PDF</a>
         <button type="button" class="pill-btn" id="btn-offline-info">離線／安裝</button>
         <button type="button" class="pill-btn active" id="btn-romaji">羅馬拼音：開</button>
         <button type="button" class="pill-btn" id="btn-speed">語速：正常</button>
@@ -978,7 +978,7 @@
         </div>
       </div>
       <div class="offline-pdf-actions">
-        <a class="btn btn-primary" href="./japanese_foundation_study_guide.pdf" target="_blank" rel="noopener">開啟 PDF</a>
+        <a class="btn btn-primary" href="./pdf.html">開啟 PDF</a>
         <a class="btn" href="./japanese_foundation_study_guide.pdf" download="japanese_foundation_study_guide.pdf">下載 PDF</a>
         <button type="button" class="btn btn-ok" id="offline-install-btn" hidden>安裝到裝置</button>
       </div>
@@ -994,6 +994,9 @@
 
   <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="modal-box help-modal-box">
+      <div style="margin-bottom:10px;">
+        <button type="button" class="pill-btn" id="help-modal-top-close" style="color:var(--primary);font-weight:700;" aria-label="退出使用說明">← 退出</button>
+      </div>
       <h3 id="help-title">使用說明 — 日語基礎離線溫習室</h3>
       <p style="margin-bottom:8px;">呢度係一套 100% 本地離線嘅日語打底工具，建議配合「<strong>闖關練習室</strong>」一齊用，先查閱、再透過寫・選・配對強化記憶。</p>
 
@@ -2285,6 +2288,9 @@
         helpModal.classList.add("open");
       });
       document.getElementById("help-modal-close").addEventListener("click", function () {
+        helpModal.classList.remove("open");
+      });
+      document.getElementById("help-modal-top-close").addEventListener("click", function () {
         helpModal.classList.remove("open");
       });
       helpModal.addEventListener("click", function (e) {

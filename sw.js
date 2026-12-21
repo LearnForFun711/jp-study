@@ -1,11 +1,14 @@
-const CACHE_VERSION = "jp-study-v5";
+const CACHE_VERSION = "jp-study-v6";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./game.html",
+  "./pdf.html",
   "./manifest.webmanifest",
   "./japanese_foundation_study_guide.pdf",
   "./vendor/hanzi-writer.min.js",
+  "./vendor/pdf.min.js",
+  "./vendor/pdf.worker.min.js",
   "./data/kana-strokes.json",
   "./data/game-curriculum.js",
   "./icons/icon-192.png",

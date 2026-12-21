@@ -38,7 +38,9 @@
 
 | 檔案／資料夾 | 說明 |
 | --- | --- |
-| `index.html` | 溫習室主程式（HTML・CSS・JS 單檔整合，含 PWA 離線狀態介面與 PDF 入口） |
+| `index.html` | 溫習室主程式（HTML・CSS・JS 單檔整合，含 PWA 離線狀態介面、PDF 入口與 `?` 使用說明） |
+| `game.html` | 闖關練習室（寫・選・配對・筆順導引・60 秒限時挑戰，左上角設有 `← 退出`） |
+| `pdf.html` | 內建離線 PDF 閱讀器（本地 `PDF.js` 渲染全部頁面，iOS 主畫面 PWA 左上角設有 `← 退出`） |
 | `sw.js` | Service Worker（自動預先緩存、背景更新、iOS PDF HTTP `Range` 支援） |
 | `manifest.webmanifest` | Web App Manifest（相對路徑，支援 GitHub Pages `/jp-study/` 子路徑） |
 | `japanese_foundation_study_guide.pdf` | 日語基礎溫習指南 PDF（約 1.9 MB，一併自動離線緩存） |

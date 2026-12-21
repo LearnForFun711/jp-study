@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>溫習指南 PDF — 日語基礎離線溫習室</title>
+  <meta name="theme-color" content="#2b4162">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="日語溫習室">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f2f0ea;
+      --border: #e2dfd7;
+      --border-strong: #cfc9bc;
+      --ink: #1f2933;
+      --muted: #52606d;
+      --subtle: #7b8794;
+      --primary: #2b4162;
+      --primary-soft: #eaf0f7;
+      --accent: #b4533c;
+      --accent-soft: #f9ece8;
+      --shadow: 0 2px 10px rgba(31, 41, 51, 0.08);
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "PingFang HK", "PingFang TC", "Yu Gothic", "Noto Sans CJK HK", "Noto Sans CJK JP", "Noto Sans CJK TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100%;
+    }
+
+    .pdf-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(248, 247, 244, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+    .pdf-header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pdf-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .exit-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      background: var(--surface);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .exit-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    .pdf-title-wrap { min-width: 0; }
+    .pdf-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pdf-page-indicator {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .pdf-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .pill-btn:hover:not(:disabled) { background: var(--surface-soft); }
+    .pill-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .zoom-val {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .pdf-main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 12px calc(48px + env(safe-area-inset-bottom));
+      overflow-x: auto;
+    }
+    .pdf-status {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 12px auto;
+      max-width: 540px;
+      box-shadow: var(--shadow);
+    }
+    .pdf-status.error {
+      background: var(--accent-soft);
+      border-color: rgba(180, 83, 60, 0.3);
+      color: var(--accent);
+    }
+    .pdf-pages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .pdf-page-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      max-width: none;
+    }
+    .pdf-page-card canvas {
+      display: block;
+      height: auto;
+    }
+    .pdf-page-foot {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--subtle);
+      padding: 6px 8px;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .pdf-header-inner { padding: 8px 10px; gap: 8px; }
+      .pdf-main { padding: 12px 8px calc(40px + env(safe-area-inset-bottom)); }
+      .pdf-title { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="pdf-header">
+    <div class="pdf-header-inner">
+      <div class="pdf-left">
+        <a class="exit-btn" href="./index.html" aria-label="退出並返回溫習室">← 退出</a>
+        <div class="pdf-title-wrap">
+          <div class="pdf-title">溫習指南 PDF</div>
+          <div class="pdf-page-indicator" id="pdf-page-indicator">準備載入…</div>
+        </div>
+      </div>
+      <div class="pdf-controls">
+        <button type="button" class="pill-btn" id="btn-zoom-out" aria-label="縮小">−</button>
+        <span class="zoom-val" id="zoom-val">100%</span>
+        <button type="button" class="pill-btn" id="btn-zoom-in" aria-label="放大">+</button>
+        <a class="pill-btn" href="./japanese_foundation_study_guide.pdf" download="japanese_foundation_study_guide.pdf">下載</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pdf-main" id="pdf-main">
+    <div class="pdf-status" id="pdf-status">正在載入離線 PDF 檔案，請稍候…</div>
+    <div class="pdf-pages" id="pdf-pages"></div>
+  </main>
+
+  <script src="./vendor/pdf.min.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const PDF_URL = "./japanese_foundation_study_guide.pdf";
+      const pagesEl = document.getElementById("pdf-pages");
+      const statusEl = document.getElementById("pdf-status");
+      const indicatorEl = document.getElementById("pdf-page-indicator");
+      const zoomValEl = document.getElementById("zoom-val");
+      const btnZoomOut = document.getElementById("btn-zoom-out");
+      const btnZoomIn = document.getElementById("btn-zoom-in");
+
+      let pdfDoc = null;
+      let zoomFactor = 1.0;
+      let renderToken = 0;
+      let totalPages = 0;
+      let observer = null;
+
+      function updateZoomButtons() {
+        zoomValEl.textContent = Math.round(zoomFactor * 100) + "%";
+        btnZoomOut.disabled = zoomFactor <= 0.75;
+        btnZoomIn.disabled = zoomFactor >= 2.0;
+      }
+
+      function setupObserver() {
+        if (observer) observer.disconnect();
+        if (!("IntersectionObserver" in window)) return;
+        observer = new IntersectionObserver(function (entries) {
+          let best = null;
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              if (!best || entry.intersectionRatio > best.intersectionRatio) best = entry;
+            }
+          });
+          if (best && best.target && best.target.dataset.pageNum) {
+            indicatorEl.textContent = "第 " + best.target.dataset.pageNum + " / " + totalPages + " 頁";
+          }
+        }, { threshold: [0.25, 0.5, 0.75] });
+        pagesEl.querySelectorAll(".pdf-page-card").forEach(function (card) {
+          observer.observe(card);
+        });
+      }
+
+      async function renderAllPages() {
+        if (!pdfDoc) return;
+        const token = ++renderToken;
+        pagesEl.innerHTML = "";
+        updateZoomButtons();
+
+        const mainEl = document.getElementById("pdf-main");
+        const maxFitWidth = Math.min(920, Math.max(280, (mainEl.clientWidth || window.innerWidth) - 24));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        for (let num = 1; num <= pdfDoc.numPages; num++) {
+          if (token !== renderToken) return;
+          const page = await pdfDoc.getPage(num);
+          if (token !== renderToken) return;
+
+          const baseViewport = page.getViewport({ scale: 1 });
+          const fitScale = maxFitWidth / baseViewport.width;
+          const cssScale = fitScale * zoomFactor;
+          const viewport = page.getViewport({ scale: cssScale });
+          const renderViewport = page.getViewport({ scale: cssScale * dpr });
+
+          const card = document.createElement("div");
+          card.className = "pdf-page-card";
+          card.dataset.pageNum = String(num);
+
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.floor(renderViewport.width);
+          canvas.height = Math.floor(renderViewport.height);
+          canvas.style.width = Math.floor(viewport.width) + "px";
+          canvas.style.height = Math.floor(viewport.height) + "px";
+
+          const foot = document.createElement("div");
+          foot.className = "pdf-page-foot";
+          foot.textContent = "第 " + num + " 頁 / 共 " + pdfDoc.numPages + " 頁";
+
+          card.appendChild(canvas);
+          card.appendChild(foot);
+          pagesEl.appendChild(card);
+
+          const ctx = canvas.getContext("2d");
+          await page.render({ canvasContext: ctx, viewport: renderViewport }).promise;
+        }
+
+        if (token === renderToken) {
+          setupObserver();
+        }
+      }
+
+      function showError(msg) {
+        statusEl.hidden = false;
+        statusEl.className = "pdf-status error";
+        statusEl.innerHTML = msg + '<div style="margin-top:12px;"><a class="exit-btn" href="' + PDF_URL + '" download="japanese_foundation_study_guide.pdf">直接下載 PDF</a></div>';
+        indicatorEl.textContent = "載入失敗";
+      }
+
+      btnZoomOut.addEventListener("click", function () {
+        if (zoomFactor <= 0.75) return;
+        zoomFactor = Math.max(0.75, Math.round((zoomFactor - 0.25) * 100) / 100);
+        renderAllPages();
+      });
+
+      btnZoomIn.addEventListener("click", function () {
+        if (zoomFactor >= 2.0) return;
+        zoomFactor = Math.min(2.0, Math.round((zoomFactor + 0.25) * 100) / 100);
+        renderAllPages();
+      });
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+      }
+
+      updateZoomButtons();
+
+      if (!window.pdfjsLib) {
+        showError("未能載入 PDF 閱讀引擎，請重新整理或直接下載檔案。");
+        return;
+      }
+
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js";
+      window.pdfjsLib.getDocument(PDF_URL).promise
+        .then(function (doc) {
+          pdfDoc = doc;
+          totalPages = doc.numPages;
+          statusEl.hidden = true;
+          indicatorEl.textContent = "第 1 / " + totalPages + " 頁";
+          return renderAllPages();
+        })
+        .catch(function () {
+          showError("暫未能顯示 PDF，請確認網絡已下載離線檔案後再試。");
+        });
+    })();
+  </script>
+</body>
+</html>

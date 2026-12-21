@@ -18,3 +18,11 @@ This project bundles the following open-source software and character stroke-ord
   - Upstream vector stroke data from **AnimCJK** (https://github.com/parsimonhi/animCJK)
 - **License:** Arphic Public License (APL) / GNU Lesser General Public License (LGPL), as distributed by AnimCJK and derivative packages.
 - **Note:** All stroke outline paths (`strokes`) and centerline trajectories (`medians`) are derived from open-source AnimCJK `svgsJaKana` resources. Some canonical kana strokes are intentionally split into multiple directional segments for accurate animation and handwriting quiz evaluation.
+
+## PDF.js (`pdfjs-dist`)
+
+- **Files:** `vendor/pdf.min.js`, `vendor/pdf.worker.min.js`
+- **Version:** `3.11.174`
+- **Source:** https://github.com/mozilla/pdf.js
+- **License:** Apache License 2.0
+- **Copyright:** Copyright (c) Mozilla Foundation and contributors

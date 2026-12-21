@@ -781,6 +781,14 @@
       border-radius: 4px;
       pointer-events: none;
     }
+    .hanzi-stage {
+      position: relative;
+      z-index: 2;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      line-height: 0;
+    }
     #hanzi-mount {
       position: relative;
       z-index: 2;
@@ -788,6 +796,24 @@
       -webkit-user-select: none;
       user-select: none;
       line-height: 0;
+    }
+    #stroke-guide-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+      overflow: visible;
+    }
+    .sg-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sgPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes sgPulse {
+      0%, 100% { transform: scale(1); opacity: 0.42; }
+      50% { transform: scale(1.42); opacity: 0.08; }
     }
     .write-status {
       font-size: 0.86rem;
@@ -2287,10 +2313,12 @@
       function renderWriteExercise(main, ex, badgeCls, badgeText, token) {
         const strokeInfo = kanaStrokes && kanaStrokes[ex.char];
         const totalStrokes = strokeInfo && strokeInfo.strokes ? strokeInfo.strokes.length : 0;
+        const PAD = 16;
         let showOutline = getMasteryLevel(ex.itemKey) < 2;
         let showHook = false;
         let writer = null;
-        let currentMistakes = 0;
+        let currentSize = 244;
+        let currentStrokeIdx = 0;
 
         const html = '<div class="ex-meta"><span class="' + badgeCls + '">' +
           '<img class="ui-icon ui-icon-sm" src="./assets/icons/brush-fude.svg" alt="">' + escHtml(badgeText) + '</span>' +
@@ -2304,7 +2332,7 @@
           '<button type="button" class="pill-btn" id="btn-w-hook">字源提示</button>' +
           '</div>' +
           '<div class="hook-box" id="w-hook-box" hidden>' + escHtml(ex.hook || ("對應假名：" + ex.pair)) + '</div>' +
-          '<div class="write-pad-frame"><div id="hanzi-mount"></div></div>' +
+          '<div class="write-pad-frame"><div class="hanzi-stage" id="hanzi-stage"><div id="hanzi-mount"></div><svg id="stroke-guide-overlay" aria-hidden="true"></svg></div></div>' +
           '<div class="write-status" id="write-status">準備畫布中…</div>' +
           '<div class="write-toolbar">' +
           '<button type="button" class="btn" id="btn-w-animate">筆順示範</button>' +
@@ -2315,25 +2343,88 @@
         main.innerHTML = html;
 
         const statusEl = document.getElementById("write-status");
+        const stage = document.getElementById("hanzi-stage");
         const mount = document.getElementById("hanzi-mount");
+        const guideSvg = document.getElementById("stroke-guide-overlay");
         const btnTrace = document.getElementById("btn-w-trace");
         const btnBlind = document.getElementById("btn-w-blind");
         const hookBox = document.getElementById("w-hook-box");
 
+        function toScreenPt(pt, size) {
+          const scale = (size - 2 * PAD) / 1024;
+          return {
+            x: PAD + pt[0] * scale,
+            y: PAD + (900 - pt[1]) * scale
+          };
+        }
+
+        function renderStrokeGuide(strokeIdx) {
+          if (!guideSvg) return;
+          if (!showOutline || !strokeInfo || !strokeInfo.medians || strokeIdx >= totalStrokes || session.answered) {
+            guideSvg.innerHTML = "";
+            return;
+          }
+          const med = strokeInfo.medians[strokeIdx];
+          if (!med || med.length < 1) {
+            guideSvg.innerHTML = "";
+            return;
+          }
+          guideSvg.setAttribute("viewBox", "0 0 " + currentSize + " " + currentSize);
+          const p0 = toScreenPt(med[0], currentSize);
+
+          let arrowHtml = "";
+          if (med.length >= 2) {
+            let targetPt = med[1];
+            for (let i = 1; i < med.length; i++) {
+              const dxRaw = med[i][0] - med[0][0];
+              const dyRaw = med[i][1] - med[0][1];
+              if (Math.hypot(dxRaw, dyRaw) >= 40) {
+                targetPt = med[i];
+                break;
+              }
+            }
+            const p1 = toScreenPt(targetPt, currentSize);
+            const dx = p1.x - p0.x;
+            const dy = p1.y - p0.y;
+            const len = Math.hypot(dx, dy);
+            if (len > 4) {
+              const drawLen = Math.min(28, Math.max(16, len));
+              const ux = dx / len;
+              const uy = dy / len;
+              const exPt = { x: p0.x + ux * drawLen, y: p0.y + uy * drawLen };
+              const headLen = 6;
+              const wing1 = { x: exPt.x - ux * headLen + uy * 4.5, y: exPt.y - uy * headLen - ux * 4.5 };
+              const wing2 = { x: exPt.x - ux * headLen - uy * 4.5, y: exPt.y - uy * headLen + ux * 4.5 };
+              arrowHtml =
+                '<line x1="' + p0.x.toFixed(1) + '" y1="' + p0.y.toFixed(1) + '" x2="' + exPt.x.toFixed(1) + '" y2="' + exPt.y.toFixed(1) + '" stroke="#b4533c" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 2.5" opacity="0.88"/>' +
+                '<polyline points="' + wing1.x.toFixed(1) + ',' + wing1.y.toFixed(1) + ' ' + exPt.x.toFixed(1) + ',' + exPt.y.toFixed(1) + ' ' + wing2.x.toFixed(1) + ',' + wing2.y.toFixed(1) + '" fill="none" stroke="#b4533c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>';
+            }
+          }
+
+          guideSvg.innerHTML =
+            arrowHtml +
+            '<circle class="sg-pulse" cx="' + p0.x.toFixed(1) + '" cy="' + p0.y.toFixed(1) + '" r="12" fill="#b4533c"/>' +
+            '<circle cx="' + p0.x.toFixed(1) + '" cy="' + p0.y.toFixed(1) + '" r="9.5" fill="#b4533c" stroke="#fffdfa" stroke-width="1.8"/>' +
+            '<text x="' + p0.x.toFixed(1) + '" y="' + (p0.y + 3.8).toFixed(1) + '" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="system-ui, -apple-system, sans-serif">' + (strokeIdx + 1) + '</text>';
+        }
+
         function getQuizOpts() {
           return {
-            showHintAfterMisses: 2,
+            leniency: 1.85,
+            showHintAfterMisses: 1,
+            markStrokeCorrectAfterMisses: 3,
             highlightOnComplete: true,
             onMistake: function (sd) {
               if (token !== activeRenderToken || session.answered) return;
-              currentMistakes = sd.totalMistakes;
               sfxWrong();
               statusEl.className = "write-status err";
-              statusEl.textContent = "筆順或方向有少少偏差，跟住高亮提示再試第 " + (sd.strokeNum + 1) + " 畫（失誤 " + sd.totalMistakes + "）";
+              statusEl.textContent = "跟住紅色數字起點同示範動畫再寫第 " + (sd.strokeNum + 1) + " 畫（失誤 " + sd.totalMistakes + "）";
             },
             onCorrectStroke: function (sd) {
               if (token !== activeRenderToken || session.answered) return;
               playTone(620 + sd.strokeNum * 55, 0, 0.1, "triangle", 0.05);
+              currentStrokeIdx = sd.strokeNum + 1;
+              renderStrokeGuide(currentStrokeIdx);
               statusEl.className = "write-status ok";
               if (sd.strokesRemaining > 0) {
                 statusEl.textContent = "做得好！下一畫：第 " + (sd.strokeNum + 2) + " / " + totalStrokes + " 畫";
@@ -2343,15 +2434,16 @@
             },
             onComplete: function (summary) {
               if (token !== activeRenderToken || session.answered) return;
+              renderStrokeGuide(totalStrokes);
               hookBox.hidden = false;
               speakJP(ex.say);
-              const ok = summary.totalMistakes <= 2;
+              const ok = summary.totalMistakes <= 4;
               statusEl.className = "write-status ok";
               statusEl.textContent = "完成「" + ex.char + "」（失誤 " + summary.totalMistakes + " 次）";
               handleOutcome(
                 ok,
                 ex.itemKey,
-                summary.totalMistakes >= 3 ? ex : null,
+                summary.totalMistakes >= 5 ? ex : null,
                 ok ? "書寫完成：「" + ex.char + "」" : "寫完喇，建議最後再練一次「" + ex.char + "」",
                 ex.char + "（" + ex.romaji + "）｜對應 " + ex.pair + (ex.hook ? "｜" + ex.hook : ""),
                 ex.say
@@ -2363,26 +2455,32 @@
         function initWriter() {
           if (token !== activeRenderToken) return;
           mount.innerHTML = "";
-          currentMistakes = 0;
-          const padFrame = mount.parentElement;
-          const size = Math.max(200, Math.min(252, (padFrame.clientWidth || 260) - 8));
+          currentStrokeIdx = 0;
+          const padFrame = stage.parentElement;
+          currentSize = Math.max(200, Math.min(252, (padFrame.clientWidth || 260) - 8));
+          stage.style.width = currentSize + "px";
+          stage.style.height = currentSize + "px";
 
           if (!window.HanziWriter || !strokeInfo) {
+            guideSvg.innerHTML = "";
             statusEl.className = "write-status err";
             statusEl.textContent = "暫未能載入此字嘅筆順資料，請按「跳過此題」。";
             return;
           }
 
           writer = window.HanziWriter.create("hanzi-mount", ex.char, {
-            width: size,
-            height: size,
-            padding: 16,
+            width: currentSize,
+            height: currentSize,
+            padding: PAD,
             showOutline: showOutline,
             showCharacter: false,
+            leniency: 1.85,
+            showHintAfterMisses: 1,
+            markStrokeCorrectAfterMisses: 3,
             strokeColor: "#1f2933",
             outlineColor: "#d6d1c6",
             drawingColor: "#2b4162",
-            drawingWidth: 11,
+            drawingWidth: 16,
             highlightColor: "#b4533c",
             radicalColor: "#2b4162",
             strokeAnimationSpeed: 1.15,
@@ -2393,7 +2491,8 @@
             }
           });
           statusEl.className = "write-status";
-          statusEl.textContent = (showOutline ? "跟住淺灰底字寫" : "憑記憶默寫") + "：共 " + totalStrokes + " 畫（可按「筆順示範」）";
+          statusEl.textContent = (showOutline ? "跟住紅色數字起點同箭嘴寫" : "憑記憶默寫") + "：共 " + totalStrokes + " 畫（可按「筆順示範」）";
+          renderStrokeGuide(0);
           writer.quiz(getQuizOpts());
         }
 
@@ -2403,8 +2502,9 @@
           btnBlind.classList.remove("active");
           if (writer && !session.answered) {
             writer.showOutline();
+            renderStrokeGuide(currentStrokeIdx);
             statusEl.className = "write-status";
-            statusEl.textContent = "已切換描紅模式（共 " + totalStrokes + " 畫）";
+            statusEl.textContent = "已切換描紅模式（第 " + (currentStrokeIdx + 1) + " / " + totalStrokes + " 畫）";
           }
         });
         btnBlind.addEventListener("click", function () {
@@ -2413,6 +2513,7 @@
           btnTrace.classList.remove("active");
           if (writer && !session.answered) {
             writer.hideOutline();
+            renderStrokeGuide(totalStrokes);
             statusEl.className = "write-status";
             statusEl.textContent = "已切換默寫模式（共 " + totalStrokes + " 畫）";
           }
@@ -2424,16 +2525,19 @@
         });
         document.getElementById("btn-w-animate").addEventListener("click", function () {
           if (!writer || session.answered) return;
+          guideSvg.innerHTML = "";
           statusEl.className = "write-status";
           statusEl.textContent = "示範筆順中…";
           writer.animateCharacter({
             onComplete: function () {
               if (token !== activeRenderToken || session.answered) return;
               writer.hideCharacter();
+              currentStrokeIdx = 0;
               if (showOutline) writer.showOutline();
               else writer.hideOutline();
+              renderStrokeGuide(0);
               writer.quiz(getQuizOpts());
-              statusEl.textContent = "輪到你寫：共 " + totalStrokes + " 畫";
+              statusEl.textContent = "輪到你寫：由第 1 畫開始（共 " + totalStrokes + " 畫）";
             }
           });
         });

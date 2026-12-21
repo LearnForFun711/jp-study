@@ -732,10 +732,102 @@
       color: var(--accent);
       animation: softShake 0.26s ease;
     }
+    .match-card.fading-out {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
+      transition: opacity 0.34s ease, transform 0.34s ease;
+    }
+    .match-card.empty-slot {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .match-card.entering {
+      animation: cardFadeIn 0.28s ease forwards;
+    }
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     @keyframes softShake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-5px); }
       75% { transform: translateX(5px); }
+    }
+
+    /* Learn-first cards */
+    .learn-header-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .learn-big-glyph {
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+      min-width: 54px;
+      text-align: center;
+      background: var(--primary-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 6px;
+    }
+    .learn-meta { flex: 1; min-width: 0; }
+    .learn-meta-top {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .learn-romaji {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .learn-pair { font-size: 0.84rem; color: var(--muted); }
+    .learn-hook { font-size: 0.82rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+
+    .learn-preview-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .learn-preview-item {
+      appearance: none;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .learn-preview-item:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .lp-jp { font-size: 1.08rem; font-weight: 700; color: var(--primary); line-height: 1.35; }
+    .lp-ro { font-size: 0.76rem; color: var(--accent); font-family: var(--font-mono); }
+    .lp-zh { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+    @media (max-width: 520px) {
+      .learn-preview-list { grid-template-columns: 1fr; }
     }
 
     /* Writing pad (HanziWriter + Washi grid) */
@@ -850,6 +942,22 @@
     }
     .feedback-bar.ok { background: var(--ok-soft); border-top-color: var(--ok); }
     .feedback-bar.err { background: var(--accent-soft); border-top-color: var(--accent); }
+    .fb-countdown-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: transparent;
+      overflow: hidden;
+    }
+    .fb-countdown-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transform-origin: left center;
+    }
+    .feedback-bar.err .fb-countdown-fill { background: var(--accent); }
     .feedback-inner {
       max-width: 680px;
       margin: 0 auto;
@@ -1091,6 +1199,7 @@
     <header class="session-topbar">
       <div class="session-topbar-inner">
         <button type="button" class="btn btn-ghost" id="btn-exit-session" style="padding:6px 10px;min-height:34px;">退出</button>
+        <button type="button" class="btn btn-ghost" id="btn-prev-ex" style="padding:6px 9px;min-height:34px;" disabled>上一題</button>
         <div class="progress-track">
           <div class="progress-fill" id="session-progress-fill"></div>
         </div>
@@ -1105,6 +1214,7 @@
     <main class="session-main" id="session-main"></main>
 
     <div class="feedback-bar" id="feedback-bar" hidden>
+      <div class="fb-countdown-track"><div class="fb-countdown-fill" id="fb-countdown-fill"></div></div>
       <div class="feedback-inner">
         <div class="feedback-msg">
           <img class="ui-icon ui-icon-lg" id="feedback-icon" src="./assets/icons/seal-check.svg" alt="">
@@ -1113,11 +1223,12 @@
             <div class="feedback-detail" id="feedback-detail"></div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <button type="button" class="btn" id="feedback-audio-btn" hidden>
             <img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">
             <span>再聽一次</span>
           </button>
+          <button type="button" class="btn btn-ghost" id="btn-feedback-pause" hidden>留喺呢頁</button>
           <button type="button" class="btn btn-primary" id="btn-feedback-next">繼續</button>
         </div>
       </div>
@@ -1498,11 +1609,38 @@
         return null;
       }
 
+      function makeLearnWriteExercise(ch, orderIdx, totalNew) {
+        const info = KANA_MAP[ch];
+        if (!info || !kanaStrokes || !kanaStrokes[ch]) return null;
+        return {
+          kind: "write",
+          isLearn: true,
+          badge: "先學先寫（" + (orderIdx + 1) + "/" + totalNew + "）",
+          promptTitle: info.script === "hira" ? "認識並試寫呢個平假名：" : "認識並試寫呢個片假名：",
+          char: ch,
+          romaji: info.r,
+          pair: info.pair,
+          hook: info.hook || "",
+          say: ch,
+          itemKey: info.key
+        };
+      }
+
+      function makeLearnPreviewExercise(items, badge, title) {
+        return {
+          kind: "learn-preview",
+          badge: badge || "先認識本關生詞",
+          promptTitle: title || "點擊任何一張卡聽發音，熟讀後開始練習：",
+          items: items
+        };
+      }
+
       function makeWriteExercise(ch) {
         const info = KANA_MAP[ch];
         if (!info || !kanaStrokes || !kanaStrokes[ch]) return null;
         return {
           kind: "write",
+          isLearn: false,
           badge: "筆順手寫",
           promptTitle: info.script === "hira" ? "寫出呢個平假名：" : "寫出呢個片假名：",
           char: ch,
@@ -1529,17 +1667,31 @@
         if (lesson.kind === "hira" || lesson.kind === "kata" || lesson.kind === "confuse") {
           const chars = lesson.chars;
           const pool = chars.concat(lesson.review || []);
-          // First introduce with a couple of choice & listen
+
+          // Stage 1: Teach & trace up to 5 new characters FIRST
+          const teachChars = chars.slice(0, 5).filter(function (c) { return kanaStrokes && kanaStrokes[c]; });
+          teachChars.forEach(function (ch, idx) {
+            const lx = makeLearnWriteExercise(ch, idx, teachChars.length);
+            if (lx) exercises.push(lx);
+          });
+
+          // Stage 2: Choice & Listening exercises
           const chosen = shuffle(chars);
-          chosen.slice(0, 3).forEach(function (ch, idx) {
+          chosen.slice(0, Math.min(3, chosen.length)).forEach(function (ch, idx) {
             const modes = lesson.kind === "kata"
               ? ["pair-convert", "kana-to-romaji", "romaji-to-kana"]
               : (lesson.kind === "confuse" ? ["romaji-to-kana", "kana-to-romaji", "pair-convert"] : ["kana-to-romaji", "romaji-to-kana", "listen"]);
             const ex = makeKanaChoice(ch, modes[idx % modes.length], pool);
             if (ex) exercises.push(ex);
           });
+          const extraChar = sample(pool, 1)[0];
+          if (extraChar) {
+            const extraMode = lesson.kind === "kata" ? "pair-convert" : "listen";
+            const extraEx = makeKanaChoice(extraChar, extraMode, pool);
+            if (extraEx) exercises.push(extraEx);
+          }
 
-          // Match exercise (4-5 pairs)
+          // Stage 3: Pair matching (4-5 pairs)
           const matchChars = sample(pool, Math.min(5, pool.length));
           if (matchChars.length >= 3) {
             const pairs = matchChars.map(function (ch) {
@@ -1555,21 +1707,6 @@
             });
             exercises.push(makeMatchExercise(pairs, lesson.kind === "kata" ? "平片配對" : "讀音配對", "逐對配對正確嘅組合："));
           }
-
-          // Writing exercises (2-3 chars with bundled stroke data)
-          const writable = shuffle(chars).filter(function (c) { return kanaStrokes && kanaStrokes[c]; }).slice(0, 2);
-          writable.forEach(function (ch) {
-            const wx = makeWriteExercise(ch);
-            if (wx) exercises.push(wx);
-          });
-
-          // Final listening + review choice
-          const tail = shuffle(pool).slice(0, 2);
-          tail.forEach(function (ch, idx) {
-            const mode = idx === 0 ? "listen" : (lesson.kind === "kata" ? "pair-convert" : "romaji-to-kana");
-            const ex = makeKanaChoice(ch, mode, pool);
-            if (ex) exercises.push(ex);
-          });
         } else if (lesson.kind === "dakuten") {
           const items = DATA.DAKUTEN_ITEMS.filter(function (it) { return lesson.groups.indexOf(it.group) !== -1; });
           const reviewItems = lesson.reviewGroups
@@ -1580,12 +1717,21 @@
           const pool = chars.slice();
           reviewItems.forEach(function (it) { pool.push(it.h); pool.push(it.k); });
 
+          // Stage 1: Teach & trace 5 primary Hiragana FIRST (shows Katakana pair on card)
+          const teachItems = items.slice(0, 5).filter(function (it) { return kanaStrokes && kanaStrokes[it.h]; });
+          teachItems.forEach(function (it, idx) {
+            const lx = makeLearnWriteExercise(it.h, idx, teachItems.length);
+            if (lx) exercises.push(lx);
+          });
+
+          // Stage 2: Choice & Listening
           sample(chars, 4).forEach(function (ch, i) {
             const modes = ["kana-to-romaji", "romaji-to-kana", "pair-convert", "listen"];
             const ex = makeKanaChoice(ch, modes[i % modes.length], pool);
             if (ex) exercises.push(ex);
           });
 
+          // Stage 3: Matching
           const mItems = sample(items.concat(reviewItems), Math.min(5, items.length + reviewItems.length));
           exercises.push(makeMatchExercise(
             mItems.map(function (it) {
@@ -1595,14 +1741,16 @@
             "濁音配對",
             "將濁音／半濁音配對正確讀音："
           ));
-
-          // Dakuten writing! All 50 dakuten kana are bundled in kana-strokes.json!
-          sample(chars, 2).forEach(function (ch) {
-            const wx = makeWriteExercise(ch);
-            if (wx) exercises.push(wx);
-          });
         } else if (lesson.kind === "youon") {
           const items = lesson.indices.map(function (i) { return DATA.YOUON_ITEMS[i]; }).filter(Boolean);
+          // Stage 1: Preview all youon cards first
+          exercises.push(makeLearnPreviewExercise(
+            items.slice(0, 6).map(function (it) {
+              return { jp: it.h + " / " + it.k, r: it.r, zh: "例：" + it.ex + "（" + it.exZh + "）", say: it.h };
+            }),
+            "先認識拗音",
+            "點擊任何一張卡聽發音，熟讀後開始練習："
+          ));
           sample(items, Math.min(4, items.length)).forEach(function (it, i) {
             const isKata = i % 2 === 1;
             const target = isKata ? it.k : it.h;
@@ -1652,6 +1800,14 @@
         } else if (lesson.kind === "loanword") {
           const items = DATA.LOANWORDS.filter(function (w) { return w.group === lesson.group; });
           const allOther = DATA.LOANWORDS.filter(function (w) { return w.group !== lesson.group; });
+          // Stage 1: Preview loanwords first
+          exercises.push(makeLearnPreviewExercise(
+            items.slice(0, 6).map(function (w) {
+              return { jp: escHtml(w.k), r: w.r, zh: w.zh, say: w.k };
+            }),
+            "先認識外來語",
+            "點擊聽發音同記住意思，準備好再開始闖關："
+          ));
           shuffle(items).slice(0, 4).forEach(function (w, i) {
             const distractors = sample(items.concat(allOther).filter(function (x) { return x.k !== w.k; }), 3);
             if (i % 2 === 0) {
@@ -1713,6 +1869,14 @@
         } else if (lesson.kind === "n5") {
           const items = DATA.N5_WORDS.filter(function (w) { return w.group === lesson.group; });
           const others = DATA.N5_WORDS.filter(function (w) { return w.group !== lesson.group; });
+          // Stage 1: Preview N5 words first
+          exercises.push(makeLearnPreviewExercise(
+            items.slice(0, 6).map(function (w) {
+              return { jp: w.jp, r: w.r, zh: w.zh, say: w.plain };
+            }),
+            "先認識 N5 單字",
+            "點擊聽發音同記住意思，準備好再開始練習："
+          ));
           sample(items, 5).forEach(function (w, i) {
             const dist = sample(items.concat(others).filter(function (x) { return x.plain !== w.plain && x.zh !== w.zh; }), 3);
             if (i % 2 === 0) {
@@ -1821,9 +1985,27 @@
 
       let activeRenderToken = 0;
       let timedInterval = null;
+      let timedRunToken = 0;
+      let autoAdvanceTimer = null;
+
+      function clearAutoAdvance() {
+        if (autoAdvanceTimer) {
+          clearTimeout(autoAdvanceTimer);
+          autoAdvanceTimer = null;
+        }
+        const fill = document.getElementById("fb-countdown-fill");
+        if (fill) {
+          fill.style.transition = "none";
+          fill.style.width = "0%";
+        }
+        const pauseBtn = document.getElementById("btn-feedback-pause");
+        if (pauseBtn) pauseBtn.hidden = true;
+      }
 
       function showView(name) {
         activeRenderToken++;
+        timedRunToken++;
+        clearAutoAdvance();
         if (timedInterval && name !== "timed") {
           clearInterval(timedInterval);
           timedInterval = null;
@@ -2046,6 +2228,9 @@
         const pct = session.queue.length ? Math.round((Math.min(session.idx, session.queue.length) / session.queue.length) * 100) : 0;
         document.getElementById("session-progress-fill").style.width = pct + "%";
 
+        const prevBtn = document.getElementById("btn-prev-ex");
+        if (prevBtn) prevBtn.disabled = !(session && session.idx > 0);
+
         const comboPill = document.getElementById("session-combo-pill");
         if (session.combo >= 2) {
           comboPill.hidden = false;
@@ -2066,9 +2251,58 @@
         }
       }
 
+      function showReviewBar(ex, labelText) {
+        clearAutoAdvance();
+        feedbackBar.className = "feedback-bar " + (ex._wasCorrect === false ? "err" : "ok");
+        document.getElementById("feedback-icon").src = ex._wasCorrect === false ? "./assets/icons/seal-cross.svg" : "./assets/icons/seal-check.svg";
+        document.getElementById("feedback-title").textContent = ex._feedbackTitle || "回顧模式";
+        document.getElementById("feedback-detail").textContent = ex._feedbackDetail || "你可以自由重睇或重聽，按右邊前往下一題。";
+        const audioBtn = document.getElementById("feedback-audio-btn");
+        if (ex.say) {
+          audioBtn.hidden = false;
+          audioBtn.onclick = function () { speakJP(ex.say); };
+        } else {
+          audioBtn.hidden = true;
+        }
+        document.getElementById("btn-feedback-next").textContent = labelText || "下一題 →";
+        feedbackBar.hidden = false;
+      }
+
+      function scheduleAutoAdvance(isCorrect) {
+        clearAutoAdvance();
+        const delay = isCorrect ? 1150 : 2200;
+        const fill = document.getElementById("fb-countdown-fill");
+        const pauseBtn = document.getElementById("btn-feedback-pause");
+        if (pauseBtn) pauseBtn.hidden = false;
+        if (fill) {
+          fill.style.transition = "none";
+          fill.style.width = "100%";
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              fill.style.transition = "width " + delay + "ms linear";
+              fill.style.width = "0%";
+            });
+          });
+        }
+        const tokenSnapshot = activeRenderToken;
+        autoAdvanceTimer = setTimeout(function () {
+          autoAdvanceTimer = null;
+          if (tokenSnapshot !== activeRenderToken || !session) return;
+          if (heartsModal.classList.contains("open")) return;
+          advanceExercise();
+        }, delay);
+      }
+
       function handleOutcome(isCorrect, itemKey, requeueEx, feedbackTitle, feedbackDetail, audioText) {
         if (!session) return;
+        const curEx = session.queue[session.idx];
         session.answered = true;
+        if (curEx) {
+          curEx._done = true;
+          curEx._wasCorrect = isCorrect;
+          curEx._feedbackTitle = feedbackTitle;
+          curEx._feedbackDetail = feedbackDetail || "";
+        }
         recordItemResult(itemKey, isCorrect);
         if (isCorrect) {
           session.correctCount += 1;
@@ -2083,7 +2317,12 @@
           }
           sfxWrong();
           if (requeueEx && !requeueEx._isReview) {
-            const clone = Object.assign({}, requeueEx, { _isReview: true });
+            const clone = Object.assign({}, requeueEx, {
+              _isReview: true,
+              _done: false,
+              _wasCorrect: undefined,
+              _picked: undefined
+            });
             session.queue.push(clone);
           }
         }
@@ -2101,64 +2340,120 @@
         } else {
           audioBtn.hidden = true;
         }
+        document.getElementById("btn-feedback-next").textContent = "繼續";
         feedbackBar.hidden = false;
 
         if (!isCorrect && progress.lifeMode === "hearts" && session.hearts <= 0) {
+          clearAutoAdvance();
           setTimeout(function () {
             if (session && progress.lifeMode === "hearts" && session.hearts <= 0) {
               heartsModal.classList.add("open");
             }
           }, 450);
+        } else {
+          scheduleAutoAdvance(isCorrect);
         }
       }
 
       function advanceExercise() {
+        clearAutoAdvance();
         feedbackBar.hidden = true;
         if (!session) return;
         session.idx += 1;
-        session.answered = false;
         if (session.idx >= session.queue.length) {
           renderSessionComplete();
         } else {
+          session.answered = Boolean(session.queue[session.idx]._done);
           renderSessionChrome();
           renderCurrentExercise();
         }
       }
 
+      function goPrevExercise() {
+        if (!session || session.idx <= 0) return;
+        clearAutoAdvance();
+        feedbackBar.hidden = true;
+        session.idx -= 1;
+        session.answered = Boolean(session.queue[session.idx]._done);
+        renderSessionChrome();
+        renderCurrentExercise();
+      }
+
       function renderCurrentExercise() {
+        clearAutoAdvance();
         const main = document.getElementById("session-main");
         const token = ++activeRenderToken;
         feedbackBar.hidden = true;
         const ex = session.queue[session.idx];
         if (!ex) return renderSessionComplete();
 
-        const badgeCls = ex._isReview ? "ex-type-badge review" : "ex-type-badge";
-        const badgeText = ex._isReview ? "錯題複習" : ex.badge;
+        const isReviewingDone = Boolean(ex._done);
+        const badgeCls = (ex._isReview || isReviewingDone) ? "ex-type-badge review" : "ex-type-badge";
+        const badgeText = isReviewingDone ? "回顧中" : (ex._isReview ? "錯題複習" : ex.badge);
 
-        if (ex.kind === "choice") {
-          renderChoiceExercise(main, ex, badgeCls, badgeText);
+        if (ex.kind === "learn-preview") {
+          renderLearnPreviewExercise(main, ex, badgeCls, badgeText);
+        } else if (ex.kind === "choice") {
+          renderChoiceExercise(main, ex, badgeCls, badgeText, isReviewingDone);
         } else if (ex.kind === "match") {
-          renderMatchExercise(main, ex, badgeCls, badgeText);
+          renderMatchExercise(main, ex, badgeCls, badgeText, isReviewingDone);
         } else if (ex.kind === "write") {
-          renderWriteExercise(main, ex, badgeCls, badgeText, token);
+          renderWriteExercise(main, ex, badgeCls, badgeText, token, isReviewingDone);
         }
       }
 
-      function renderChoiceExercise(main, ex, badgeCls, badgeText) {
+      function renderLearnPreviewExercise(main, ex, badgeCls, badgeText) {
+        let html = '<div class="ex-meta"><span class="' + badgeCls + '">' +
+          '<img class="ui-icon ui-icon-sm" src="./assets/icons/compass-jump.svg" alt="">' + escHtml(badgeText) + '</span>' +
+          '<span style="font-size:0.8rem;color:var(--subtle);">' + (session.idx + 1) + ' / ' + session.queue.length + '</span></div>' +
+          '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + '</h2>' +
+          '<div class="learn-preview-list">';
+        ex.items.forEach(function (it, i) {
+          html += '<button type="button" class="learn-preview-item" data-lp-idx="' + i + '">' +
+            '<div><div class="lp-jp">' + it.jp + '</div>' +
+            '<div class="lp-ro">' + escHtml(it.r) + '</div>' +
+            '<div class="lp-zh">' + escHtml(it.zh) + '</div></div>' +
+            '<img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">' +
+            '</button>';
+        });
+        html += '</div>' +
+          '<div style="display:flex;justify-content:center;">' +
+          '<button type="button" class="btn btn-primary" id="btn-lp-continue">' +
+          (ex._done ? "繼續練習 →" : "記熟咗，開始練習") + '</button></div>';
+        main.innerHTML = html;
+
+        main.querySelectorAll("[data-lp-idx]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const it = ex.items[Number(btn.dataset.lpIdx)];
+            if (it && it.say) speakJP(it.say);
+          });
+        });
+        document.getElementById("btn-lp-continue").addEventListener("click", function () {
+          ex._done = true;
+          advanceExercise();
+        });
+      }
+
+      function renderChoiceExercise(main, ex, badgeCls, badgeText, isReviewingDone) {
         let html = '<div class="ex-meta"><span class="' + badgeCls + '">' + escHtml(badgeText) + '</span>' +
           '<span style="font-size:0.8rem;color:var(--subtle);">' + (session.idx + 1) + ' / ' + session.queue.length + '</span></div>' +
           '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + '</h2>' +
           '<div class="prompt-card">' + ex.promptHtml +
           '<div class="audio-row">' +
           '<button type="button" class="btn" id="btn-prompt-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt=""><span>聽發音</span></button>' +
-          (ex.fallbackHint ? '<button type="button" class="btn btn-ghost" id="btn-show-hint">無聲？顯示提示</button>' : '') +
+          (ex.fallbackHint && !isReviewingDone ? '<button type="button" class="btn btn-ghost" id="btn-show-hint">無聲？顯示提示</button>' : '') +
           '</div>' +
-          (ex.fallbackHint ? '<div class="prompt-sub" id="listen-hint" hidden>' + escHtml(ex.fallbackHint) + '</div>' : '') +
+          (ex.fallbackHint ? '<div class="prompt-sub" id="listen-hint" ' + (isReviewingDone ? '' : 'hidden') + '>' + escHtml(ex.fallbackHint) + '</div>' : '') +
           '</div>';
 
         html += '<div class="choice-grid">';
         ex.options.forEach(function (opt, i) {
-          html += '<button type="button" class="choice-card ' + (ex.optionClass || "") + '" data-opt-idx="' + i + '">' + escHtml(opt) + '</button>';
+          let extra = "";
+          if (isReviewingDone) {
+            if (opt === ex.answer) extra = " correct";
+            else if (ex._picked === opt) extra = " wrong";
+          }
+          html += '<button type="button" class="choice-card ' + (ex.optionClass || "") + extra + '" data-opt-idx="' + i + '"' + (isReviewingDone ? ' disabled' : '') + '>' + escHtml(opt) + '</button>';
         });
         html += '</div>';
         main.innerHTML = html;
@@ -2171,6 +2466,10 @@
             hintBtn.hidden = true;
           });
         }
+        if (isReviewingDone) {
+          showReviewBar(ex, "下一題 →");
+          return;
+        }
         if (ex.isListen) {
           setTimeout(function () { speakJP(ex.say); }, 180);
         }
@@ -2179,6 +2478,7 @@
           btn.addEventListener("click", function () {
             if (session.answered) return;
             const picked = ex.options[Number(btn.dataset.optIdx)];
+            ex._picked = picked;
             const ok = picked === ex.answer;
             main.querySelectorAll(".choice-card").forEach(function (b, idx) {
               b.disabled = true;
@@ -2198,7 +2498,30 @@
         });
       }
 
-      function renderMatchExercise(main, ex, badgeCls, badgeText) {
+      function renderMatchExercise(main, ex, badgeCls, badgeText, isReviewingDone) {
+        if (isReviewingDone) {
+          let rHtml = '<div class="ex-meta"><span class="' + badgeCls + '">' +
+            '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' + escHtml(badgeText) + '</span>' +
+            '<span style="font-size:0.8rem;color:var(--subtle);">' + (session.idx + 1) + ' / ' + session.queue.length + '</span></div>' +
+            '<h2 class="ex-prompt-title">配對回顧（點擊可重聽發音）：</h2>' +
+            '<div class="learn-preview-list">';
+          ex.pairs.forEach(function (p, i) {
+            rHtml += '<button type="button" class="learn-preview-item" data-mp-idx="' + i + '">' +
+              '<div><div class="lp-jp">' + escHtml(p.left) + '</div><div class="lp-zh">' + escHtml(p.right) + '</div></div>' +
+              '<img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">' +
+              '</button>';
+          });
+          rHtml += '</div>';
+          main.innerHTML = rHtml;
+          main.querySelectorAll("[data-mp-idx]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              const p = ex.pairs[Number(btn.dataset.mpIdx)];
+              if (p && p.say) speakJP(p.say);
+            });
+          });
+          showReviewBar(ex, "下一題 →");
+          return;
+        }
         const leftItems = shuffle(ex.pairs.map(function (p) { return { id: p.id, text: p.left, say: p.say, itemKey: p.itemKey }; }));
         const rightItems = shuffle(ex.pairs.map(function (p) { return { id: p.id, text: p.right, say: p.say, itemKey: p.itemKey }; }));
         let selectedLeft = null;
@@ -2310,34 +2633,50 @@
         });
       }
 
-      function renderWriteExercise(main, ex, badgeCls, badgeText, token) {
+      function renderWriteExercise(main, ex, badgeCls, badgeText, token, isReviewingDone) {
         const strokeInfo = kanaStrokes && kanaStrokes[ex.char];
         const totalStrokes = strokeInfo && strokeInfo.strokes ? strokeInfo.strokes.length : 0;
         const PAD = 16;
-        let showOutline = getMasteryLevel(ex.itemKey) < 2;
-        let showHook = false;
+        let showOutline = ex.isLearn ? true : (getMasteryLevel(ex.itemKey) < 2);
+        let showHook = Boolean(ex.isLearn || isReviewingDone);
         let writer = null;
         let currentSize = 244;
         let currentStrokeIdx = 0;
 
+        const learnCardHtml = ex.isLearn
+          ? '<div class="learn-header-card">' +
+            '<div class="learn-big-glyph">' + escHtml(ex.char) + '</div>' +
+            '<div class="learn-meta">' +
+            '<div class="learn-meta-top">' +
+            '<span class="learn-romaji">' + escHtml(ex.romaji) + '</span>' +
+            '<span class="learn-pair">對應：' + escHtml(ex.pair) + '</span>' +
+            '</div>' +
+            '<div class="learn-hook">' + escHtml(ex.hook || "") + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn" id="btn-learn-audio" style="padding:8px 10px;" aria-label="聽發音">' +
+            '<img class="ui-icon" src="./assets/icons/audio-wave.svg" alt=""></button>' +
+            '</div>'
+          : '';
+
         const html = '<div class="ex-meta"><span class="' + badgeCls + '">' +
           '<img class="ui-icon ui-icon-sm" src="./assets/icons/brush-fude.svg" alt="">' + escHtml(badgeText) + '</span>' +
           '<span style="font-size:0.8rem;color:var(--subtle);">' + (session.idx + 1) + ' / ' + session.queue.length + '</span></div>' +
-          '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + ' <span style="font-family:var(--font-mono);color:var(--accent);">' + escHtml(ex.romaji) + '</span></h2>' +
+          '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + (ex.isLearn ? '' : ' <span style="font-family:var(--font-mono);color:var(--accent);">' + escHtml(ex.romaji) + '</span>') + '</h2>' +
           '<div class="write-wrap">' +
+          learnCardHtml +
           '<div class="write-toolbar">' +
           '<button type="button" class="pill-btn ' + (showOutline ? "active" : "") + '" id="btn-w-trace">描紅模式</button>' +
           '<button type="button" class="pill-btn ' + (!showOutline ? "active" : "") + '" id="btn-w-blind">默寫模式</button>' +
-          '<button type="button" class="pill-btn" id="btn-w-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">讀音</button>' +
-          '<button type="button" class="pill-btn" id="btn-w-hook">字源提示</button>' +
+          (ex.isLearn ? '' : '<button type="button" class="pill-btn" id="btn-w-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">讀音</button>') +
+          (ex.isLearn ? '' : '<button type="button" class="pill-btn" id="btn-w-hook">字源提示</button>') +
           '</div>' +
-          '<div class="hook-box" id="w-hook-box" hidden>' + escHtml(ex.hook || ("對應假名：" + ex.pair)) + '</div>' +
+          (ex.isLearn ? '' : '<div class="hook-box" id="w-hook-box" ' + (showHook ? '' : 'hidden') + '>' + escHtml(ex.hook || ("對應假名：" + ex.pair)) + '</div>') +
           '<div class="write-pad-frame"><div class="hanzi-stage" id="hanzi-stage"><div id="hanzi-mount"></div><svg id="stroke-guide-overlay" aria-hidden="true"></svg></div></div>' +
           '<div class="write-status" id="write-status">準備畫布中…</div>' +
           '<div class="write-toolbar">' +
           '<button type="button" class="btn" id="btn-w-animate">筆順示範</button>' +
           '<button type="button" class="btn" id="btn-w-reset">重寫</button>' +
-          '<button type="button" class="btn btn-ghost" id="btn-w-skip">跳過此題</button>' +
+          (isReviewingDone ? '' : '<button type="button" class="btn btn-ghost" id="btn-w-skip">跳過此題</button>') +
           '</div></div>';
 
         main.innerHTML = html;
@@ -2350,6 +2689,14 @@
         const btnBlind = document.getElementById("btn-w-blind");
         const hookBox = document.getElementById("w-hook-box");
 
+        const learnAudioBtn = document.getElementById("btn-learn-audio");
+        if (learnAudioBtn) learnAudioBtn.addEventListener("click", function () { speakJP(ex.say); });
+        if (ex.isLearn && !isReviewingDone) {
+          setTimeout(function () {
+            if (token === activeRenderToken) speakJP(ex.say);
+          }, 180);
+        }
+
         function toScreenPt(pt, size) {
           const scale = (size - 2 * PAD) / 1024;
           return {
@@ -2360,7 +2707,7 @@
 
         function renderStrokeGuide(strokeIdx) {
           if (!guideSvg) return;
-          if (!showOutline || !strokeInfo || !strokeInfo.medians || strokeIdx >= totalStrokes || session.answered) {
+          if (!showOutline || !strokeInfo || !strokeInfo.medians || strokeIdx >= totalStrokes || (session.answered && !isReviewingDone)) {
             guideSvg.innerHTML = "";
             return;
           }
@@ -2415,13 +2762,13 @@
             markStrokeCorrectAfterMisses: 3,
             highlightOnComplete: true,
             onMistake: function (sd) {
-              if (token !== activeRenderToken || session.answered) return;
+              if (token !== activeRenderToken || (session.answered && !isReviewingDone)) return;
               sfxWrong();
               statusEl.className = "write-status err";
               statusEl.textContent = "跟住紅色數字起點同示範動畫再寫第 " + (sd.strokeNum + 1) + " 畫（失誤 " + sd.totalMistakes + "）";
             },
             onCorrectStroke: function (sd) {
-              if (token !== activeRenderToken || session.answered) return;
+              if (token !== activeRenderToken || (session.answered && !isReviewingDone)) return;
               playTone(620 + sd.strokeNum * 55, 0, 0.1, "triangle", 0.05);
               currentStrokeIdx = sd.strokeNum + 1;
               renderStrokeGuide(currentStrokeIdx);
@@ -2433,18 +2780,24 @@
               }
             },
             onComplete: function (summary) {
-              if (token !== activeRenderToken || session.answered) return;
+              if (token !== activeRenderToken) return;
               renderStrokeGuide(totalStrokes);
-              hookBox.hidden = false;
+              if (hookBox) hookBox.hidden = false;
               speakJP(ex.say);
-              const ok = summary.totalMistakes <= 4;
+              if (isReviewingDone) {
+                statusEl.className = "write-status ok";
+                statusEl.textContent = "重溫書寫完成：「" + ex.char + "」（可再按「重寫」練習）";
+                return;
+              }
+              if (session.answered) return;
+              const ok = ex.isLearn ? true : (summary.totalMistakes <= 4);
               statusEl.className = "write-status ok";
               statusEl.textContent = "完成「" + ex.char + "」（失誤 " + summary.totalMistakes + " 次）";
               handleOutcome(
                 ok,
                 ex.itemKey,
-                summary.totalMistakes >= 5 ? ex : null,
-                ok ? "書寫完成：「" + ex.char + "」" : "寫完喇，建議最後再練一次「" + ex.char + "」",
+                (!ex.isLearn && summary.totalMistakes >= 5) ? ex : null,
+                ex.isLearn ? "學識咗「" + ex.char + "（" + ex.romaji + "）」" : (ok ? "書寫完成：「" + ex.char + "」" : "寫完喇，建議最後再練一次「" + ex.char + "」"),
                 ex.char + "（" + ex.romaji + "）｜對應 " + ex.pair + (ex.hook ? "｜" + ex.hook : ""),
                 ex.say
               );
@@ -2500,7 +2853,7 @@
           showOutline = true;
           btnTrace.classList.add("active");
           btnBlind.classList.remove("active");
-          if (writer && !session.answered) {
+          if (writer && (!session.answered || isReviewingDone)) {
             writer.showOutline();
             renderStrokeGuide(currentStrokeIdx);
             statusEl.className = "write-status";
@@ -2511,26 +2864,30 @@
           showOutline = false;
           btnBlind.classList.add("active");
           btnTrace.classList.remove("active");
-          if (writer && !session.answered) {
+          if (writer && (!session.answered || isReviewingDone)) {
             writer.hideOutline();
             renderStrokeGuide(totalStrokes);
             statusEl.className = "write-status";
             statusEl.textContent = "已切換默寫模式（共 " + totalStrokes + " 畫）";
           }
         });
-        document.getElementById("btn-w-audio").addEventListener("click", function () { speakJP(ex.say); });
-        document.getElementById("btn-w-hook").addEventListener("click", function () {
-          showHook = !showHook;
-          hookBox.hidden = !showHook;
-        });
+        const wAudioBtn = document.getElementById("btn-w-audio");
+        if (wAudioBtn) wAudioBtn.addEventListener("click", function () { speakJP(ex.say); });
+        const wHookBtn = document.getElementById("btn-w-hook");
+        if (wHookBtn && hookBox) {
+          wHookBtn.addEventListener("click", function () {
+            showHook = !showHook;
+            hookBox.hidden = !showHook;
+          });
+        }
         document.getElementById("btn-w-animate").addEventListener("click", function () {
-          if (!writer || session.answered) return;
+          if (!writer || (session.answered && !isReviewingDone)) return;
           guideSvg.innerHTML = "";
           statusEl.className = "write-status";
           statusEl.textContent = "示範筆順中…";
           writer.animateCharacter({
             onComplete: function () {
-              if (token !== activeRenderToken || session.answered) return;
+              if (token !== activeRenderToken || (session.answered && !isReviewingDone)) return;
               writer.hideCharacter();
               currentStrokeIdx = 0;
               if (showOutline) writer.showOutline();
@@ -2542,15 +2899,23 @@
           });
         });
         document.getElementById("btn-w-reset").addEventListener("click", function () {
-          if (session.answered) return;
+          if (session.answered && !isReviewingDone) return;
           initWriter();
         });
-        document.getElementById("btn-w-skip").addEventListener("click", function () {
-          if (session.answered) return;
-          advanceExercise();
-        });
+        const skipBtn = document.getElementById("btn-w-skip");
+        if (skipBtn) {
+          skipBtn.addEventListener("click", function () {
+            if (session.answered) return;
+            ex._done = true;
+            ex._wasCorrect = true;
+            ex._feedbackTitle = "已跳過「" + ex.char + "」";
+            ex._feedbackDetail = ex.char + "（" + ex.romaji + "）｜對應 " + ex.pair;
+            advanceExercise();
+          });
+        }
 
         initWriter();
+        if (isReviewingDone) showReviewBar(ex, "下一題 →");
       }
 
       function renderSessionComplete() {
@@ -2657,6 +3022,7 @@
 
       function startTimedRun() {
         ensureAudio();
+        const runToken = ++timedRunToken;
         const pool = getTimedPool(timedScope);
         const SLOTS = 5;
         let timeLeft = 60;
@@ -2664,7 +3030,7 @@
         let combo = 0;
         let selL = -1;
         let selR = -1;
-        let busy = false;
+        let pendingRefillTimer = null;
         let deck = shuffle(pool);
         let deckPos = 0;
 
@@ -2673,29 +3039,32 @@
           return deck[deckPos++];
         }
 
-        const leftSlots = [];
-        const rightSlots = [];
-        const usedIds = {};
-        function refillOne(idxL, idxR) {
+        const activeIds = new Set();
+        const leftState = [];
+        const rightState = [];
+        const leftBtns = [];
+        const rightBtns = [];
+
+        function drawFreshItem(avoidIds) {
           let item = nextItem();
           let guard = 0;
-          while (usedIds[item.id] && guard++ < 40) item = nextItem();
-          usedIds[item.id] = true;
-          leftSlots[idxL] = item;
-          rightSlots[idxR] = item;
+          while ((activeIds.has(item.id) || (avoidIds && avoidIds.has(item.id))) && guard++ < 60) {
+            item = nextItem();
+          }
+          if (activeIds.has(item.id)) {
+            guard = 0;
+            while (activeIds.has(item.id) && guard++ < 60) item = nextItem();
+          }
+          activeIds.add(item.id);
+          return item;
         }
+
         const initItems = [];
-        for (let i = 0; i < SLOTS; i++) {
-          let it = nextItem();
-          let guard = 0;
-          while (usedIds[it.id] && guard++ < 40) it = nextItem();
-          usedIds[it.id] = true;
-          initItems.push(it);
-        }
+        for (let i = 0; i < SLOTS; i++) initItems.push(drawFreshItem(null));
         const initRight = shuffle(initItems);
         for (let i = 0; i < SLOTS; i++) {
-          leftSlots[i] = initItems[i];
-          rightSlots[i] = initRight[i];
+          leftState[i] = { item: initItems[i], status: "active" };
+          rightState[i] = { item: initRight[i], status: "active" };
         }
 
         const main = document.getElementById("timed-main");
@@ -2708,72 +3077,160 @@
         const colL = document.getElementById("t-left");
         const colR = document.getElementById("t-right");
 
-        function renderSlots() {
-          colL.innerHTML = "";
-          colR.innerHTML = "";
-          leftSlots.forEach(function (it, i) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "match-card" + (selL === i ? " selected" : "");
-            b.textContent = it.left;
-            b.addEventListener("click", function () {
-              if (busy) return;
-              speakJP(it.say);
-              selL = i;
-              renderSlots();
-              checkMatch();
-            });
-            colL.appendChild(b);
+        function syncSelectedClasses() {
+          for (let i = 0; i < SLOTS; i++) {
+            leftBtns[i].classList.toggle("selected", selL === i && leftState[i].status === "active");
+            rightBtns[i].classList.toggle("selected", selR === i && rightState[i].status === "active");
+          }
+        }
+
+        function refillEmptySlots() {
+          if (runToken !== timedRunToken) return;
+          if (pendingRefillTimer) {
+            clearTimeout(pendingRefillTimer);
+            pendingRefillTimer = null;
+          }
+          const emptyL = [];
+          const emptyR = [];
+          for (let i = 0; i < SLOTS; i++) {
+            if (leftState[i].status === "empty") emptyL.push(i);
+            if (rightState[i].status === "empty") emptyR.push(i);
+          }
+          const k = Math.min(emptyL.length, emptyR.length);
+          if (k === 0) return;
+
+          const avoid = new Set();
+          emptyL.slice(0, k).forEach(function (idx) {
+            if (leftState[idx].lastId) avoid.add(leftState[idx].lastId);
           });
-          rightSlots.forEach(function (it, i) {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "match-card" + (selR === i ? " selected" : "");
-            b.textContent = it.right;
-            b.addEventListener("click", function () {
-              if (busy) return;
-              selR = i;
-              renderSlots();
-              checkMatch();
-            });
-            colR.appendChild(b);
-          });
+
+          const fresh = [];
+          for (let j = 0; j < k; j++) fresh.push(drawFreshItem(avoid));
+
+          // Shuffle right side and enforce derangement when k >= 2 so slots never mirror
+          let rightOrder = shuffle(fresh);
+          if (k >= 2) {
+            let tries = 0;
+            while (tries++ < 12 && rightOrder.some(function (it, idx) { return it.id === fresh[idx].id; })) {
+              rightOrder = shuffle(fresh);
+            }
+            if (rightOrder.some(function (it, idx) { return it.id === fresh[idx].id; })) {
+              rightOrder = fresh.slice(1).concat([fresh[0]]);
+            }
+          }
+
+          for (let j = 0; j < k; j++) {
+            const li = emptyL[j];
+            const ri = emptyR[j];
+            leftState[li] = { item: fresh[j], status: "active" };
+            rightState[ri] = { item: rightOrder[j], status: "active" };
+
+            const bl = leftBtns[li];
+            const br = rightBtns[ri];
+            bl.textContent = fresh[j].left;
+            br.textContent = rightOrder[j].right;
+            bl.className = "match-card entering";
+            br.className = "match-card entering";
+            setTimeout(function () {
+              if (runToken !== timedRunToken) return;
+              bl.classList.remove("entering");
+              br.classList.remove("entering");
+            }, 300);
+          }
         }
 
         function checkMatch() {
           if (selL < 0 || selR < 0) return;
-          const li = leftSlots[selL];
-          const ri = rightSlots[selR];
+          const lIdx = selL;
+          const rIdx = selR;
+          if (leftState[lIdx].status !== "active" || rightState[rIdx].status !== "active") {
+            selL = -1; selR = -1; syncSelectedClasses(); return;
+          }
+          const li = leftState[lIdx].item;
+          const ri = rightState[rIdx].item;
           if (li.id === ri.id) {
             score += 1;
             combo += 1;
             sfxCorrect();
-            delete usedIds[li.id];
-            refillOne(selL, selR);
             selL = -1;
             selR = -1;
+            leftState[lIdx].status = "fading";
+            leftState[lIdx].lastId = li.id;
+            rightState[rIdx].status = "fading";
+            rightState[rIdx].lastId = ri.id;
+            leftBtns[lIdx].className = "match-card fading-out";
+            rightBtns[rIdx].className = "match-card fading-out";
             document.getElementById("t-score").textContent = "配對：" + score;
             document.getElementById("t-combo").textContent = "連擊：" + combo;
-            renderSlots();
+            syncSelectedClasses();
+
+            setTimeout(function () {
+              if (runToken !== timedRunToken) return;
+              activeIds.delete(li.id);
+              leftState[lIdx].status = "empty";
+              rightState[rIdx].status = "empty";
+              leftBtns[lIdx].className = "match-card empty-slot";
+              rightBtns[rIdx].className = "match-card empty-slot";
+
+              let emptyCount = 0;
+              for (let i = 0; i < SLOTS; i++) {
+                if (leftState[i].status === "empty") emptyCount++;
+              }
+              if (emptyCount >= 2 || emptyCount === SLOTS) {
+                refillEmptySlots();
+              } else {
+                if (pendingRefillTimer) clearTimeout(pendingRefillTimer);
+                pendingRefillTimer = setTimeout(refillEmptySlots, 1100);
+              }
+            }, 350);
           } else {
-            busy = true;
             combo = 0;
             sfxWrong();
             document.getElementById("t-combo").textContent = "連擊：0";
-            const bl = colL.children[selL];
-            const br = colR.children[selR];
-            if (bl) bl.classList.add("wrong");
-            if (br) br.classList.add("wrong");
+            const bl = leftBtns[lIdx];
+            const br = rightBtns[rIdx];
+            selL = -1;
+            selR = -1;
+            syncSelectedClasses();
+            bl.classList.add("wrong");
+            br.classList.add("wrong");
             setTimeout(function () {
-              selL = -1;
-              selR = -1;
-              busy = false;
-              renderSlots();
+              if (runToken !== timedRunToken) return;
+              bl.classList.remove("wrong");
+              br.classList.remove("wrong");
             }, 260);
           }
         }
 
-        renderSlots();
+        // Create persistent 5 left & 5 right buttons ONCE
+        for (let i = 0; i < SLOTS; i++) {
+          const bl = document.createElement("button");
+          bl.type = "button";
+          bl.className = "match-card";
+          bl.textContent = leftState[i].item.left;
+          bl.addEventListener("click", function () {
+            if (leftState[i].status !== "active") return;
+            speakJP(leftState[i].item.say);
+            selL = (selL === i) ? -1 : i;
+            syncSelectedClasses();
+            checkMatch();
+          });
+          leftBtns.push(bl);
+          colL.appendChild(bl);
+
+          const br = document.createElement("button");
+          br.type = "button";
+          br.className = "match-card";
+          br.textContent = rightState[i].item.right;
+          br.addEventListener("click", function () {
+            if (rightState[i].status !== "active") return;
+            selR = (selR === i) ? -1 : i;
+            syncSelectedClasses();
+            checkMatch();
+          });
+          rightBtns.push(br);
+          colR.appendChild(br);
+        }
 
         if (timedInterval) clearInterval(timedInterval);
         timedInterval = setInterval(function () {
@@ -2783,6 +3240,7 @@
           if (timeLeft <= 0) {
             clearInterval(timedInterval);
             timedInterval = null;
+            timedRunToken++;
             finishTimedRun(score);
           }
         }, 1000);
@@ -2845,7 +3303,12 @@
       document.getElementById("btn-start-weak").addEventListener("click", startWeakReview);
 
       document.getElementById("btn-exit-session").addEventListener("click", function () { showView("map"); });
+      document.getElementById("btn-prev-ex").addEventListener("click", goPrevExercise);
       document.getElementById("btn-exit-timed").addEventListener("click", function () { showView("map"); });
+      document.getElementById("btn-feedback-pause").addEventListener("click", function () {
+        clearAutoAdvance();
+        showToast("已暫停自動跳頁，睇完按「繼續」即可。");
+      });
       document.getElementById("btn-feedback-next").addEventListener("click", advanceExercise);
 
       document.getElementById("btn-hearts-switch-relaxed").addEventListener("click", function () {

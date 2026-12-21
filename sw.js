@@ -1,12 +1,30 @@
-const CACHE_VERSION = "jp-study-v1";
+const CACHE_VERSION = "jp-study-v2";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
+  "./game.html",
   "./manifest.webmanifest",
   "./japanese_foundation_study_guide.pdf",
+  "./vendor/hanzi-writer.min.js",
+  "./data/kana-strokes.json",
+  "./data/game-curriculum.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./assets/icons/heart-full.svg",
+  "./assets/icons/heart-empty.svg",
+  "./assets/icons/heart-infinity.svg",
+  "./assets/icons/hanko-pass.svg",
+  "./assets/icons/hanko-master.svg",
+  "./assets/icons/streak-lantern.svg",
+  "./assets/icons/brush-fude.svg",
+  "./assets/icons/cards-match.svg",
+  "./assets/icons/audio-wave.svg",
+  "./assets/icons/compass-jump.svg",
+  "./assets/icons/weak-review.svg",
+  "./assets/icons/scroll-banner.svg",
+  "./assets/icons/seal-check.svg",
+  "./assets/icons/seal-cross.svg"
 ];
 
 function resolveAsset(path) {

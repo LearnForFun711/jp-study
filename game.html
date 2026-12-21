@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>日語闖關練習室（寫・選・配對）</title>
+  <meta name="theme-color" content="#2b4162">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="日語闖關">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f2f0ea;
+      --border: #e2dfd7;
+      --border-strong: #cfc9bc;
+      --ink: #1f2933;
+      --muted: #52606d;
+      --subtle: #7b8794;
+      --primary: #2b4162;
+      --primary-dark: #20314a;
+      --primary-soft: #eaf0f7;
+      --accent: #b4533c;
+      --accent-soft: #f9ece8;
+      --ok: #2e6f54;
+      --ok-soft: #e8f3ee;
+      --gold: #a87d2e;
+      --gold-soft: #f7f0df;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(31, 41, 51, 0.06);
+      --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "PingFang HK", "PingFang TC", "Yu Gothic", "Noto Sans CJK HK", "Noto Sans CJK JP", "Noto Sans CJK TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100%;
+    }
+    [hidden] { display: none !important; }
+    ruby { ruby-position: over; }
+    rt { font-size: 0.54em; color: var(--accent); font-weight: 500; }
+
+    .ui-icon {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      vertical-align: middle;
+      flex-shrink: 0;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .ui-icon-sm { width: 17px; height: 17px; }
+    .ui-icon-lg { width: 28px; height: 28px; }
+    .ui-icon-xl { width: 48px; height: 48px; }
+    .scroll-banner-img {
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      margin: 0 auto 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      text-decoration: none;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn:active:not(:disabled) { transform: translateY(1px); border-bottom-width: 1px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #233652; }
+    .btn-ok {
+      background: var(--ok);
+      border-color: #21513d;
+      color: #ffffff;
+    }
+    .btn-ok:hover:not(:disabled) { background: #255a44; }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-soft); color: var(--ink); }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      text-decoration: none;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .pill-btn:hover { background: var(--surface-soft); }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Header (Map View) */
+    .game-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(248, 247, 244, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; flex-direction: column; gap: 1px; }
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px 3px 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink);
+      min-height: 30px;
+    }
+    .stat-chip.xp { color: var(--gold); background: var(--gold-soft); border-color: rgba(168, 125, 46, 0.25); }
+    .stat-chip.streak { color: var(--accent); background: var(--accent-soft); border-color: rgba(180, 83, 60, 0.22); }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px calc(56px + env(safe-area-inset-bottom));
+    }
+
+    /* Hero card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .hero-copy h1 {
+      margin: 0 0 4px;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+    .hero-copy p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .hero-progress {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Special modes row */
+    .special-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .special-card {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      transition: border-color 0.14s, background 0.14s, transform 0.08s;
+    }
+    .special-card:hover { background: var(--surface-soft); border-color: var(--primary); }
+    .special-card:active { transform: translateY(1px); }
+    .special-card .sc-title { font-weight: 700; font-size: 0.94rem; color: var(--primary); }
+    .special-card .sc-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .special-card .sc-meta {
+      margin-left: auto;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .special-card .sc-meta.ok { color: var(--ok); background: var(--ok-soft); }
+
+    /* Unit quick-jump bar */
+    .jump-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 4px 0 12px;
+      margin-bottom: 6px;
+    }
+    .jump-bar::-webkit-scrollbar { display: none; }
+    .jump-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .jump-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .jump-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    /* Units & Lessons */
+    .unit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 90px;
+    }
+    .unit-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+    .unit-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .unit-title {
+      margin: 2px 0 3px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .unit-desc { margin: 0; font-size: 0.83rem; color: var(--muted); }
+    .unit-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+    .unit-progress-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .skip-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ok);
+      background: var(--ok-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .lesson-node {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-bottom: 3px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .lesson-node:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .lesson-node:active { transform: translateY(1px); border-bottom-width: 1px; }
+    .lesson-node.recommended {
+      background: #ffffff;
+      border-color: var(--primary);
+      border-bottom-color: var(--primary-dark);
+    }
+    .lesson-node.completed {
+      background: #fbfdfb;
+      border-color: rgba(46, 111, 84, 0.35);
+      border-bottom-color: rgba(46, 111, 84, 0.55);
+    }
+    .lesson-node.flawless {
+      background: #fcfaf4;
+      border-color: rgba(168, 125, 46, 0.4);
+      border-bottom-color: rgba(168, 125, 46, 0.6);
+    }
+    .ln-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .ln-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .ln-rec-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--primary);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .ln-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .ln-preview {
+      font-size: 0.85rem;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ln-modes {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      color: var(--subtle);
+    }
+
+    /* Mastery drawer */
+    .mastery-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 8px;
+    }
+    .mastery-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      padding: 0;
+    }
+    .mastery-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 8px;
+    }
+    .mastery-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .mastery-char { font-size: 1.15rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .mastery-lvl { font-size: 0.68rem; margin-top: 2px; font-weight: 600; color: var(--subtle); }
+    .mastery-cell.m-weak { background: var(--accent-soft); border-color: rgba(180, 83, 60, 0.35); }
+    .mastery-cell.m-weak .mastery-lvl { color: var(--accent); }
+    .mastery-cell.m-mid { background: var(--primary-soft); border-color: rgba(43, 65, 98, 0.3); }
+    .mastery-cell.m-mid .mastery-lvl { color: var(--primary); }
+    .mastery-cell.m-gold { background: var(--gold-soft); border-color: rgba(168, 125, 46, 0.4); }
+    .mastery-cell.m-gold .mastery-lvl { color: var(--gold); }
+
+    /* Session View (Fullscreen Calm Notebook) */
+    .session-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    .session-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 247, 244, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    }
+    .session-topbar-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hearts-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .hearts-bar .ui-icon { width: 20px; height: 20px; }
+    .relaxed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .combo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .session-main {
+      flex: 1;
+      max-width: 680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px calc(130px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+    }
+    .ex-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ex-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .ex-type-badge.review {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .ex-prompt-title {
+      margin: 0 0 12px;
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .prompt-big {
+      font-size: 3.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .prompt-big.word { font-size: 2rem; line-height: 1.5; }
+    .prompt-big.romaji { font-family: var(--font-mono); font-size: 2.3rem; color: var(--accent); }
+    .prompt-sub {
+      margin: 8px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .audio-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Choice grid */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .choice-card {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      border-bottom: 3px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 16px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      min-height: 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .choice-card.text-md { font-size: 1.02rem; }
+    .choice-card:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary); }
+    .choice-card:active:not(:disabled) { transform: translateY(1px); border-bottom-width: 1px; }
+    .choice-card.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      border-bottom-color: #21513d;
+      color: var(--ok);
+    }
+    .choice-card.wrong {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-bottom-color: #8f3f2c;
+      color: var(--accent);
+    }
+
+    /* Match board */
+    .match-board {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .match-col { display: flex; flex-direction: column; gap: 10px; }
+    .match-card {
+      appearance: none;
+      width: 100%;
+      min-height: 58px;
+      padding: 10px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      border-bottom: 3px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      transition: background 0.14s, border-color 0.14s, opacity 0.25s, transform 0.1s;
+    }
+    .match-card.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      border-bottom-color: var(--primary-dark);
+      color: var(--primary);
+    }
+    .match-card.matched {
+      background: var(--ok-soft);
+      border-color: rgba(46, 111, 84, 0.35);
+      border-bottom-color: rgba(46, 111, 84, 0.35);
+      color: var(--ok);
+      opacity: 0.42;
+      pointer-events: none;
+    }
+    .match-card.wrong {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      animation: softShake 0.26s ease;
+    }
+    @keyframes softShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* Writing pad (HanziWriter + Washi grid) */
+    .write-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .write-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .write-pad-frame {
+      width: 260px;
+      height: 260px;
+      max-width: calc(100vw - 48px);
+      max-height: calc(100vw - 48px);
+      background-color: #fffdfa;
+      background-image:
+        linear-gradient(to right, transparent calc(50% - 0.5px), rgba(180, 83, 60, 0.22) calc(50% - 0.5px), rgba(180, 83, 60, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+        linear-gradient(to bottom, transparent calc(50% - 0.5px), rgba(180, 83, 60, 0.22) calc(50% - 0.5px), rgba(180, 83, 60, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+      border: 2px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: inset 0 1px 6px rgba(31, 41, 51, 0.05), var(--shadow);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      overflow: hidden;
+    }
+    .write-pad-frame::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px dashed rgba(207, 201, 188, 0.8);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    #hanzi-mount {
+      position: relative;
+      z-index: 2;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      line-height: 0;
+    }
+    .write-status {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      min-height: 22px;
+    }
+    .write-status.ok { color: var(--ok); }
+    .write-status.err { color: var(--accent); }
+    .hook-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Bottom Feedback Footer */
+    .feedback-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-top: 2px solid var(--border-strong);
+      padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(31, 41, 51, 0.08);
+    }
+    .feedback-bar.ok { background: var(--ok-soft); border-top-color: var(--ok); }
+    .feedback-bar.err { background: var(--accent-soft); border-top-color: var(--accent); }
+    .feedback-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .feedback-msg {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 180px;
+    }
+    .feedback-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+    .feedback-bar.ok .feedback-title { color: var(--ok); }
+    .feedback-bar.err .feedback-title { color: var(--accent); }
+    .feedback-detail { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: 3px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-top: 10px;
+    }
+    .summary-card h2 { margin: 8px 0 4px; color: var(--primary); font-size: 1.35rem; }
+    .summary-card p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .sum-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 8px;
+    }
+    .sum-val { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+    .sum-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Timed Match Madness */
+    .timed-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      justify-content: center;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 41, 51, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 400px;
+      width: 100%;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+    }
+    .modal-box h3 { margin: 10px 0 6px; font-size: 1.12rem; color: var(--primary); }
+    .modal-box p { margin: 0 0 18px; font-size: 0.88rem; color: var(--muted); }
+    .modal-actions { display: flex; flex-direction: column; gap: 8px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 0.84rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 70;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 0.94; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 600px) {
+      .special-row { grid-template-columns: 1fr; }
+      .lesson-grid { grid-template-columns: 1fr; }
+      .prompt-big { font-size: 2.6rem; }
+      .choice-card { min-height: 62px; padding: 12px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== MAP VIEW ==================== -->
+  <div id="map-view">
+    <header class="game-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-title">
+            <img class="ui-icon" src="./assets/icons/brush-fude.svg" alt="">
+            <span>日語闖關練習室</span>
+          </div>
+          <div class="brand-sub">寫・選・配對・離線筆順特訓（試驗分支）</div>
+        </div>
+        <div class="header-stats">
+          <a class="pill-btn" href="./index.html">← 返回溫習室</a>
+          <span class="stat-chip streak" title="連續打卡日數">
+            <img class="ui-icon ui-icon-sm" src="./assets/icons/streak-lantern.svg" alt="">
+            <span id="stat-streak">0 日</span>
+          </span>
+          <span class="stat-chip xp" title="累積練習分數">
+            <img class="ui-icon ui-icon-sm" src="./assets/icons/hanko-master.svg" alt="">
+            <span id="stat-xp">0 XP</span>
+          </span>
+          <button type="button" class="pill-btn" id="btn-life-mode" title="切換生命值模式">
+            <img class="ui-icon ui-icon-sm" id="life-mode-icon" src="./assets/icons/heart-infinity.svg" alt="">
+            <span id="life-mode-label">輕鬆無限心</span>
+          </button>
+          <button type="button" class="pill-btn" id="btn-mute">音效：開</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero-card">
+        <img class="scroll-banner-img" src="./assets/icons/scroll-banner.svg" alt="和風捲軸">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <h1>循序闖關，亦可隨時跳單元</h1>
+            <p>收錄平假名、片假名、易混淆字、濁音／拗音、外來語與 N5 核心單字。手寫筆順資料已完全離線內建。</p>
+          </div>
+        </div>
+        <div class="hero-progress">
+          <span id="overall-progress-label">已完成 0 / 33 關</span>
+          <div class="progress-track"><div class="progress-fill" id="overall-progress-fill"></div></div>
+        </div>
+      </section>
+
+      <section class="special-row">
+        <button type="button" class="special-card" id="btn-open-timed">
+          <img class="ui-icon ui-icon-lg" src="./assets/icons/cards-match.svg" alt="">
+          <div>
+            <div class="sc-title">限時配對挑戰（60 秒）</div>
+            <div class="sc-desc">持續補新卡連擊消去，訓練瞬間認讀反射</div>
+          </div>
+          <span class="sc-meta ok" id="timed-best-pill">最佳 0</span>
+        </button>
+
+        <button type="button" class="special-card" id="btn-start-weak">
+          <img class="ui-icon ui-icon-lg" src="./assets/icons/weak-review.svg" alt="">
+          <div>
+            <div class="sc-title">弱項急救（錯題複習）</div>
+            <div class="sc-desc">自動抽出錯誤率較高的假名與單字加強練習</div>
+          </div>
+          <span class="sc-meta" id="weak-count-pill">0 項</span>
+        </button>
+      </section>
+
+      <nav class="jump-bar" id="unit-jump-bar" aria-label="快速跳轉單元">
+        <span class="jump-label">
+          <img class="ui-icon ui-icon-sm" src="./assets/icons/compass-jump.svg" alt="">
+          跳至：
+        </span>
+      </nav>
+
+      <div id="units-container"></div>
+
+      <section class="mastery-panel">
+        <button type="button" class="mastery-toggle" id="btn-toggle-mastery" aria-expanded="false">
+          <span>假名熟練度一覽（生疏・熟悉・掌握）</span>
+          <span id="mastery-chevron">展開</span>
+        </button>
+        <div class="mastery-grid" id="mastery-grid" hidden></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== SESSION VIEW ==================== -->
+  <div id="session-view" class="session-shell" hidden>
+    <header class="session-topbar">
+      <div class="session-topbar-inner">
+        <button type="button" class="btn btn-ghost" id="btn-exit-session" style="padding:6px 10px;min-height:34px;">退出</button>
+        <div class="progress-track">
+          <div class="progress-fill" id="session-progress-fill"></div>
+        </div>
+        <span class="combo-pill" id="session-combo-pill" hidden>
+          <img class="ui-icon ui-icon-sm" src="./assets/icons/streak-lantern.svg" alt="">
+          <span id="session-combo-val">0</span>
+        </span>
+        <div class="hearts-bar" id="session-hearts-bar"></div>
+      </div>
+    </header>
+
+    <main class="session-main" id="session-main"></main>
+
+    <div class="feedback-bar" id="feedback-bar" hidden>
+      <div class="feedback-inner">
+        <div class="feedback-msg">
+          <img class="ui-icon ui-icon-lg" id="feedback-icon" src="./assets/icons/seal-check.svg" alt="">
+          <div>
+            <div class="feedback-title" id="feedback-title"></div>
+            <div class="feedback-detail" id="feedback-detail"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="btn" id="feedback-audio-btn" hidden>
+            <img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">
+            <span>再聽一次</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-feedback-next">繼續</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TIMED MATCH VIEW ==================== -->
+  <div id="timed-view" class="session-shell" hidden>
+    <header class="session-topbar">
+      <div class="session-topbar-inner">
+        <button type="button" class="btn btn-ghost" id="btn-exit-timed" style="padding:6px 10px;min-height:34px;">返回</button>
+        <div class="progress-track">
+          <div class="progress-fill" id="timed-timer-fill" style="width:100%;"></div>
+        </div>
+        <span class="stat-chip" id="timed-sec-chip">60 秒</span>
+      </div>
+    </header>
+    <main class="session-main" id="timed-main"></main>
+  </div>
+
+  <!-- ==================== OUT OF HEARTS MODAL ==================== -->
+  <div class="modal-backdrop" id="hearts-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <img class="ui-icon ui-icon-xl" src="./assets/icons/heart-empty.svg" alt="">
+      <h3>生命值已用完</h3>
+      <p>挑戰模式嘅 5 粒心已經扣晒。你可以切換去「輕鬆無限心」繼續完成本關，保留目前進度。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-hearts-switch-relaxed">切換輕鬆模式繼續（無限心）</button>
+        <button type="button" class="btn" id="btn-hearts-restart">重新開始本關</button>
+        <button type="button" class="btn btn-ghost" id="btn-hearts-exit">返回關卡地圖</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./vendor/hanzi-writer.min.js"></script>
+  <script src="./data/game-curriculum.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const DATA = window.JP_GAME_DATA;
+      const STORAGE_KEY = "jp_game_progress_v1";
+
+      /* Build quick lookups */
+      const KANA_MAP = {};
+      DATA.KANA_46.forEach(function (item) {
+        KANA_MAP[item.h] = { char: item.h, pair: item.k, r: item.r, hook: item.hHook, script: "hira", key: item.h };
+        KANA_MAP[item.k] = { char: item.k, pair: item.h, r: item.r, hook: item.kHook, script: "kata", key: item.k };
+      });
+      DATA.DAKUTEN_ITEMS.forEach(function (item) {
+        KANA_MAP[item.h] = { char: item.h, pair: item.k, r: item.r, hook: item.hook, script: "hira", base: item.baseH, key: item.h, isDakuten: true };
+        KANA_MAP[item.k] = { char: item.k, pair: item.h, r: item.r, hook: item.hook, script: "kata", base: item.baseK, key: item.k, isDakuten: true };
+      });
+
+      const ALL_LESSONS = [];
+      DATA.UNITS.forEach(function (u) {
+        u.lessons.forEach(function (l) {
+          ALL_LESSONS.push({ unit: u, lesson: l });
+        });
+      });
+
+      /* Stroke data loaded once from local JSON */
+      let kanaStrokes = null;
+      let strokeLoadPromise = null;
+      function loadStrokeData() {
+        if (kanaStrokes) return Promise.resolve(kanaStrokes);
+        if (!strokeLoadPromise) {
+          strokeLoadPromise = fetch("./data/kana-strokes.json")
+            .then(function (r) {
+              if (!r.ok) throw new Error("Failed to load stroke data");
+              return r.json();
+            })
+            .then(function (json) {
+              kanaStrokes = json || {};
+              return kanaStrokes;
+            })
+            .catch(function () {
+              kanaStrokes = {};
+              return kanaStrokes;
+            });
+        }
+        return strokeLoadPromise;
+      }
+
+      /* Progress state */
+      function defaultProgress() {
+        return {
+          completedLessons: {},
+          flawlessLessons: {},
+          xp: 0,
+          streak: 0,
+          lastPlayDate: "",
+          itemStats: {},
+          lifeMode: "relaxed",
+          muted: false,
+          timedBest: {}
+        };
+      }
+      let progress = loadProgress();
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultProgress();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultProgress(), parsed || {});
+        } catch (e) {
+          return defaultProgress();
+        }
+      }
+      function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+      }
+
+      function todayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+      function yesterdayStr() {
+        const d = new Date(Date.now() - 86400000);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+      function bumpStreak() {
+        const today = todayStr();
+        if (progress.lastPlayDate === today) return;
+        if (progress.lastPlayDate === yesterdayStr()) progress.streak = (progress.streak || 0) + 1;
+        else progress.streak = 1;
+        progress.lastPlayDate = today;
+      }
+
+      function recordItemResult(key, isCorrect) {
+        if (!key) return;
+        const st = progress.itemStats[key] || { ok: 0, miss: 0, lastSeen: 0 };
+        if (isCorrect) st.ok += 1;
+        else st.miss += 1;
+        st.lastSeen = Date.now();
+        progress.itemStats[key] = st;
+      }
+
+      function getMasteryLevel(key) {
+        const st = progress.itemStats[key];
+        if (!st) return 0;
+        const total = st.ok + st.miss;
+        if (total === 0) return 0;
+        const acc = st.ok / total;
+        if (st.ok >= 4 && acc >= 0.8) return 3; // gold
+        if (st.ok >= 2 && acc >= 0.6) return 2; // mid
+        return 1; // weak/learning
+      }
+
+      function getWeakKeys() {
+        return Object.keys(progress.itemStats).filter(function (k) {
+          const st = progress.itemStats[k];
+          return st && (st.miss > 0 && st.ok < st.miss + 3);
+        }).sort(function (a, b) {
+          const sa = progress.itemStats[a];
+          const sb = progress.itemStats[b];
+          return (sb.miss - sb.ok * 0.4) - (sa.miss - sa.ok * 0.4);
+        });
+      }
+
+      /* Web Audio synthesizer (100% local, zero audio files) */
+      let audioCtx = null;
+      function ensureAudio() {
+        if (progress.muted) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+      function playTone(freq, startOffset, duration, type, gainVal) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || "triangle";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
+          gain.gain.exponentialRampToValueAtTime(gainVal || 0.08, ctx.currentTime + startOffset + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + startOffset);
+          osc.stop(ctx.currentTime + startOffset + duration + 0.03);
+        } catch (e) {}
+      }
+      function sfxCorrect() {
+        playTone(587.33, 0, 0.16, "triangle", 0.08);
+        playTone(880.0, 0.07, 0.22, "triangle", 0.07);
+      }
+      function sfxWrong() {
+        playTone(220.0, 0, 0.14, "sine", 0.07);
+        playTone(174.61, 0.08, 0.18, "sine", 0.06);
+      }
+      function sfxComplete() {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          playTone(f, i * 0.09, 0.36, "triangle", 0.075);
+        });
+      }
+
+      /* Japanese Speech Synthesis */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2500);
+      }
+      function speakJP(text) {
+        const clean = String(text || "").replace(/<[^>]+>/g, "").trim();
+        if (!clean) return;
+        if (!("speechSynthesis" in window)) {
+          showToast("此裝置不支援離線日文語音，請參考羅馬拼音。");
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = "ja-JP";
+          utter.rate = 0.88;
+          const voices = window.speechSynthesis.getVoices() || [];
+          const jpVoice = voices.find(function (v) { return v.lang && v.lang.toLowerCase().startsWith("ja"); });
+          if (jpVoice) utter.voice = jpVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      /* Utility helpers */
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+      function sample(arr, n) {
+        return shuffle(arr).slice(0, Math.min(n, arr.length));
+      }
+      function escHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getConfusableChars(ch, scriptFilter, pool) {
+        const candidates = [];
+        const mapped = DATA.CONFUSABLE_MAP[ch] || [];
+        mapped.forEach(function (c) {
+          if (c !== ch && KANA_MAP[c] && (!scriptFilter || KANA_MAP[c].script === scriptFilter)) {
+            candidates.push(c);
+          }
+        });
+        if (pool) {
+          shuffle(pool).forEach(function (c) {
+            if (c !== ch && candidates.indexOf(c) === -1 && KANA_MAP[c]) candidates.push(c);
+          });
+        }
+        shuffle(Object.keys(KANA_MAP)).forEach(function (c) {
+          if (candidates.length >= 8) return;
+          if (c !== ch && candidates.indexOf(c) === -1 && (!scriptFilter || KANA_MAP[c].script === scriptFilter)) {
+            candidates.push(c);
+          }
+        });
+        return candidates;
+      }
+
+      function buildUniqueRomajiOptions(targetInfo, pool) {
+        const opts = [targetInfo.r];
+        const used = {};
+        used[targetInfo.r] = true;
+        const extra = (DATA.CONFUSABLE_MAP[targetInfo.char] || []).map(function (c) { return KANA_MAP[c] && KANA_MAP[c].r; }).filter(Boolean);
+        shuffle(extra).forEach(function (r) {
+          if (opts.length < 4 && !used[r]) { opts.push(r); used[r] = true; }
+        });
+        shuffle(pool || []).forEach(function (c) {
+          const r = KANA_MAP[c] && KANA_MAP[c].r;
+          if (opts.length < 4 && r && !used[r]) { opts.push(r); used[r] = true; }
+        });
+        shuffle(Object.keys(KANA_MAP)).forEach(function (c) {
+          const r = KANA_MAP[c].r;
+          if (opts.length < 4 && r && !used[r]) { opts.push(r); used[r] = true; }
+        });
+        return shuffle(opts);
+      }
+
+      /* Exercise Builders */
+      function makeKanaChoice(ch, mode, pool) {
+        const info = KANA_MAP[ch];
+        if (!info) return null;
+        if (mode === "kana-to-romaji") {
+          return {
+            kind: "choice",
+            sub: "kana-to-romaji",
+            badge: "讀音選擇",
+            promptTitle: "呢個假名點讀？",
+            promptHtml: '<div class="prompt-big">' + info.char + '</div>',
+            say: info.char,
+            answer: info.r,
+            options: buildUniqueRomajiOptions(info, pool),
+            optionClass: "",
+            explain: info.char + "（" + info.r + "）｜" + (info.hook || "對應假名：" + info.pair),
+            itemKey: info.key
+          };
+        }
+        if (mode === "romaji-to-kana") {
+          const dist = getConfusableChars(ch, info.script, pool).slice(0, 3);
+          return {
+            kind: "choice",
+            sub: "romaji-to-kana",
+            badge: "看音選字",
+            promptTitle: "揀出對應呢個讀音嘅假名：",
+            promptHtml: '<div class="prompt-big romaji">' + info.r + '</div>',
+            say: info.char,
+            answer: info.char,
+            options: shuffle([info.char].concat(dist)),
+            optionClass: "",
+            explain: info.r + " = " + info.char + "（對應 " + info.pair + "）｜" + (info.hook || ""),
+            itemKey: info.key
+          };
+        }
+        if (mode === "pair-convert") {
+          const targetScript = info.script === "hira" ? "kata" : "hira";
+          const dist = getConfusableChars(info.pair, targetScript, pool ? pool.map(function (c) { return KANA_MAP[c] ? KANA_MAP[c].pair : c; }) : null).slice(0, 3);
+          return {
+            kind: "choice",
+            sub: "pair-convert",
+            badge: info.script === "hira" ? "平假 → 片假" : "片假 → 平假",
+            promptTitle: info.script === "hira" ? "揀出對應嘅片假名：" : "揀出對應嘅平假名：",
+            promptHtml: '<div class="prompt-big">' + info.char + '</div>',
+            say: info.char,
+            answer: info.pair,
+            options: shuffle([info.pair].concat(dist)),
+            optionClass: "",
+            explain: info.char + " 對應 " + info.pair + "（" + info.r + "）｜" + (info.hook || ""),
+            itemKey: info.key
+          };
+        }
+        if (mode === "listen") {
+          const dist = getConfusableChars(ch, info.script, pool).slice(0, 3);
+          return {
+            kind: "choice",
+            sub: "listen",
+            badge: "聽音辨字",
+            promptTitle: "聽發音，揀出正確嘅假名：",
+            promptHtml: '<div class="prompt-sub">撳下面喇叭重聽，若裝置無日文語音包可顯示提示</div>',
+            isListen: true,
+            fallbackHint: "讀音提示：" + info.r,
+            say: info.char,
+            answer: info.char,
+            options: shuffle([info.char].concat(dist)),
+            optionClass: "",
+            explain: info.char + "（" + info.r + "）｜" + (info.hook || ""),
+            itemKey: info.key
+          };
+        }
+        return null;
+      }
+
+      function makeWriteExercise(ch) {
+        const info = KANA_MAP[ch];
+        if (!info || !kanaStrokes || !kanaStrokes[ch]) return null;
+        return {
+          kind: "write",
+          badge: "筆順手寫",
+          promptTitle: info.script === "hira" ? "寫出呢個平假名：" : "寫出呢個片假名：",
+          char: ch,
+          romaji: info.r,
+          pair: info.pair,
+          hook: info.hook || "",
+          say: ch,
+          itemKey: info.key
+        };
+      }
+
+      function makeMatchExercise(pairs, badge, title) {
+        return {
+          kind: "match",
+          badge: badge || "配對練習",
+          promptTitle: title || "配對正確嘅組合：",
+          pairs: pairs
+        };
+      }
+
+      function buildLessonExercises(lesson) {
+        const exercises = [];
+
+        if (lesson.kind === "hira" || lesson.kind === "kata" || lesson.kind === "confuse") {
+          const chars = lesson.chars;
+          const pool = chars.concat(lesson.review || []);
+          // First introduce with a couple of choice & listen
+          const chosen = shuffle(chars);
+          chosen.slice(0, 3).forEach(function (ch, idx) {
+            const modes = lesson.kind === "kata"
+              ? ["pair-convert", "kana-to-romaji", "romaji-to-kana"]
+              : (lesson.kind === "confuse" ? ["romaji-to-kana", "kana-to-romaji", "pair-convert"] : ["kana-to-romaji", "romaji-to-kana", "listen"]);
+            const ex = makeKanaChoice(ch, modes[idx % modes.length], pool);
+            if (ex) exercises.push(ex);
+          });
+
+          // Match exercise (4-5 pairs)
+          const matchChars = sample(pool, Math.min(5, pool.length));
+          if (matchChars.length >= 3) {
+            const pairs = matchChars.map(function (ch) {
+              const info = KANA_MAP[ch];
+              const usePair = lesson.kind === "kata" || (lesson.kind === "confuse" && Math.random() < 0.45);
+              return {
+                id: ch,
+                left: info.char,
+                right: usePair ? info.pair : info.r,
+                say: info.char,
+                itemKey: info.key
+              };
+            });
+            exercises.push(makeMatchExercise(pairs, lesson.kind === "kata" ? "平片配對" : "讀音配對", "逐對配對正確嘅組合："));
+          }
+
+          // Writing exercises (2-3 chars with bundled stroke data)
+          const writable = shuffle(chars).filter(function (c) { return kanaStrokes && kanaStrokes[c]; }).slice(0, 2);
+          writable.forEach(function (ch) {
+            const wx = makeWriteExercise(ch);
+            if (wx) exercises.push(wx);
+          });
+
+          // Final listening + review choice
+          const tail = shuffle(pool).slice(0, 2);
+          tail.forEach(function (ch, idx) {
+            const mode = idx === 0 ? "listen" : (lesson.kind === "kata" ? "pair-convert" : "romaji-to-kana");
+            const ex = makeKanaChoice(ch, mode, pool);
+            if (ex) exercises.push(ex);
+          });
+        } else if (lesson.kind === "dakuten") {
+          const items = DATA.DAKUTEN_ITEMS.filter(function (it) { return lesson.groups.indexOf(it.group) !== -1; });
+          const reviewItems = lesson.reviewGroups
+            ? DATA.DAKUTEN_ITEMS.filter(function (it) { return lesson.reviewGroups.indexOf(it.group) !== -1; })
+            : [];
+          const chars = [];
+          items.forEach(function (it) { chars.push(it.h); chars.push(it.k); });
+          const pool = chars.slice();
+          reviewItems.forEach(function (it) { pool.push(it.h); pool.push(it.k); });
+
+          sample(chars, 4).forEach(function (ch, i) {
+            const modes = ["kana-to-romaji", "romaji-to-kana", "pair-convert", "listen"];
+            const ex = makeKanaChoice(ch, modes[i % modes.length], pool);
+            if (ex) exercises.push(ex);
+          });
+
+          const mItems = sample(items.concat(reviewItems), Math.min(5, items.length + reviewItems.length));
+          exercises.push(makeMatchExercise(
+            mItems.map(function (it) {
+              const useKata = Math.random() < 0.5;
+              return { id: it.h + it.r, left: useKata ? it.k : it.h, right: it.r, say: it.h, itemKey: it.h };
+            }),
+            "濁音配對",
+            "將濁音／半濁音配對正確讀音："
+          ));
+
+          // Dakuten writing! All 50 dakuten kana are bundled in kana-strokes.json!
+          sample(chars, 2).forEach(function (ch) {
+            const wx = makeWriteExercise(ch);
+            if (wx) exercises.push(wx);
+          });
+        } else if (lesson.kind === "youon") {
+          const items = lesson.indices.map(function (i) { return DATA.YOUON_ITEMS[i]; }).filter(Boolean);
+          sample(items, Math.min(4, items.length)).forEach(function (it, i) {
+            const isKata = i % 2 === 1;
+            const target = isKata ? it.k : it.h;
+            const dist = sample(items.filter(function (x) { return x.r !== it.r; }), 3);
+            if (i % 2 === 0) {
+              exercises.push({
+                kind: "choice",
+                sub: "youon",
+                badge: "拗音讀音",
+                promptTitle: "呢組拗音點讀？",
+                promptHtml: '<div class="prompt-big">' + target + '</div>',
+                say: it.h,
+                answer: it.r,
+                options: shuffle([it.r].concat(dist.map(function (x) { return x.r; }))),
+                optionClass: "",
+                explain: it.h + "／" + it.k + "（" + it.r + "）｜例字：" + it.ex + "（" + it.exZh + "）",
+                itemKey: it.h
+              });
+            } else {
+              exercises.push({
+                kind: "choice",
+                sub: "youon",
+                badge: "看音選拗音",
+                promptTitle: "揀出對應呢個讀音嘅拗音：",
+                promptHtml: '<div class="prompt-big romaji">' + it.r + '</div>',
+                say: it.h,
+                answer: target,
+                options: shuffle([target].concat(dist.map(function (x) { return isKata ? x.k : x.h; }))),
+                optionClass: "",
+                explain: it.r + " = " + it.h + "／" + it.k + "｜例字：" + it.ex + "（" + it.exZh + "）",
+                itemKey: it.h
+              });
+            }
+          });
+          const mItems = sample(items, Math.min(5, items.length));
+          exercises.push(makeMatchExercise(
+            mItems.map(function (it) { return { id: it.h, left: it.h, right: it.r, say: it.h, itemKey: it.h }; }),
+            "拗音配對",
+            "將拗音配對正確羅馬拼音："
+          ));
+          const mItems2 = sample(items, Math.min(4, items.length));
+          exercises.push(makeMatchExercise(
+            mItems2.map(function (it) { return { id: it.k, left: it.h, right: it.k, say: it.h, itemKey: it.h }; }),
+            "平片拗音",
+            "配對平假名同片假名拗音："
+          ));
+        } else if (lesson.kind === "loanword") {
+          const items = DATA.LOANWORDS.filter(function (w) { return w.group === lesson.group; });
+          const allOther = DATA.LOANWORDS.filter(function (w) { return w.group !== lesson.group; });
+          shuffle(items).slice(0, 4).forEach(function (w, i) {
+            const distractors = sample(items.concat(allOther).filter(function (x) { return x.k !== w.k; }), 3);
+            if (i % 2 === 0) {
+              exercises.push({
+                kind: "choice",
+                sub: "word-to-zh",
+                badge: "外來語識讀",
+                promptTitle: "呢個外來語咩意思？",
+                promptHtml: '<div class="prompt-big word">' + escHtml(w.k) + '</div><div class="prompt-sub">' + escHtml(w.r) + '</div>',
+                say: w.k,
+                answer: w.zh,
+                options: shuffle([w.zh].concat(distractors.map(function (x) { return x.zh; }))),
+                optionClass: "text-md",
+                explain: w.k + "（" + w.r + "）= " + w.zh,
+                itemKey: w.k
+              });
+            } else {
+              exercises.push({
+                kind: "choice",
+                sub: "zh-to-word",
+                badge: "中文選外來語",
+                promptTitle: "「" + w.zh + "」嘅片假名係邊個？",
+                promptHtml: '<div class="prompt-big word">' + escHtml(w.zh) + '</div>',
+                say: w.k,
+                answer: w.k,
+                options: shuffle([w.k].concat(distractors.map(function (x) { return x.k; }))),
+                optionClass: "text-md",
+                explain: w.zh + " = " + w.k + "（" + w.r + "）",
+                itemKey: w.k
+              });
+            }
+          });
+          const mItems = sample(items, Math.min(5, items.length));
+          exercises.push(makeMatchExercise(
+            mItems.map(function (w) { return { id: w.k, left: w.k, right: w.zh, say: w.k, itemKey: w.k }; }),
+            "外來語配對",
+            "將片假名外來語配對中文意思："
+          ));
+          // Include 1 listening review
+          const lWord = sample(items, 1)[0];
+          if (lWord) {
+            const distractors = sample(DATA.LOANWORDS.filter(function (x) { return x.k !== lWord.k; }), 3);
+            exercises.push({
+              kind: "choice",
+              sub: "listen",
+              badge: "外來語聽力",
+              promptTitle: "聽發音，揀出正確嘅外來語：",
+              promptHtml: '<div class="prompt-sub">按下面按鈕重聽日文發音</div>',
+              isListen: true,
+              fallbackHint: "中文提示：" + lWord.zh + "（" + lWord.r + "）",
+              say: lWord.k,
+              answer: lWord.k,
+              options: shuffle([lWord.k].concat(distractors.map(function (x) { return x.k; }))),
+              optionClass: "text-md",
+              explain: lWord.k + "（" + lWord.r + "）= " + lWord.zh,
+              itemKey: lWord.k
+            });
+          }
+        } else if (lesson.kind === "n5") {
+          const items = DATA.N5_WORDS.filter(function (w) { return w.group === lesson.group; });
+          const others = DATA.N5_WORDS.filter(function (w) { return w.group !== lesson.group; });
+          sample(items, 5).forEach(function (w, i) {
+            const dist = sample(items.concat(others).filter(function (x) { return x.plain !== w.plain && x.zh !== w.zh; }), 3);
+            if (i % 2 === 0) {
+              exercises.push({
+                kind: "choice",
+                sub: "word-to-zh",
+                badge: "N5 單字",
+                promptTitle: "呢個 N5 單字咩意思？",
+                promptHtml: '<div class="prompt-big word">' + w.jp + '</div><div class="prompt-sub">' + escHtml(w.r) + '</div>',
+                say: w.plain,
+                answer: w.zh,
+                options: shuffle([w.zh].concat(dist.map(function (x) { return x.zh; }))),
+                optionClass: "text-md",
+                explain: w.plain + "（" + w.r + "）= " + w.zh,
+                itemKey: w.plain
+              });
+            } else {
+              exercises.push({
+                kind: "choice",
+                sub: "zh-to-word",
+                badge: "中文選日文",
+                promptTitle: "揀出「" + w.zh + "」嘅日文讀法：",
+                promptHtml: '<div class="prompt-big word">' + escHtml(w.zh) + '</div>',
+                say: w.plain,
+                answer: w.plain,
+                options: shuffle([w.plain].concat(dist.map(function (x) { return x.plain; }))),
+                optionClass: "text-md",
+                explain: w.zh + " = " + w.plain + "（" + w.r + "）",
+                itemKey: w.plain
+              });
+            }
+          });
+          const mItems = sample(items, Math.min(5, items.length));
+          exercises.push(makeMatchExercise(
+            mItems.map(function (w) { return { id: w.plain, left: w.plain, right: w.zh, say: w.plain, itemKey: w.plain }; }),
+            "N5 配對",
+            "配對日文單字與中文意思："
+          ));
+          const mItems2 = sample(items, Math.min(5, items.length));
+          exercises.push(makeMatchExercise(
+            mItems2.map(function (w) { return { id: w.plain + "-r", left: w.plain, right: w.r, say: w.plain, itemKey: w.plain }; }),
+            "讀音配對",
+            "配對日文假名與羅馬拼音："
+          ));
+        }
+
+        return exercises;
+      }
+
+      function buildWeakReviewExercises() {
+        const weakKeys = getWeakKeys();
+        const exercises = [];
+        weakKeys.slice(0, 6).forEach(function (k, idx) {
+          if (KANA_MAP[k]) {
+            const ex = makeKanaChoice(k, idx % 2 === 0 ? "romaji-to-kana" : "kana-to-romaji", Object.keys(KANA_MAP));
+            if (ex) exercises.push(ex);
+            if (idx < 2 && kanaStrokes && kanaStrokes[k]) {
+              const wx = makeWriteExercise(k);
+              if (wx) exercises.push(wx);
+            }
+          } else {
+            const loan = DATA.LOANWORDS.find(function (w) { return w.k === k; });
+            const n5 = DATA.N5_WORDS.find(function (w) { return w.plain === k; });
+            if (loan) {
+              const dist = sample(DATA.LOANWORDS.filter(function (x) { return x.k !== loan.k; }), 3);
+              exercises.push({
+                kind: "choice",
+                sub: "word-to-zh",
+                badge: "弱項複習",
+                promptTitle: "再試一次：呢個外來語咩意思？",
+                promptHtml: '<div class="prompt-big word">' + escHtml(loan.k) + '</div><div class="prompt-sub">' + escHtml(loan.r) + '</div>',
+                say: loan.k,
+                answer: loan.zh,
+                options: shuffle([loan.zh].concat(dist.map(function (x) { return x.zh; }))),
+                optionClass: "text-md",
+                explain: loan.k + "（" + loan.r + "）= " + loan.zh,
+                itemKey: loan.k
+              });
+            } else if (n5) {
+              const dist = sample(DATA.N5_WORDS.filter(function (x) { return x.plain !== n5.plain; }), 3);
+              exercises.push({
+                kind: "choice",
+                sub: "word-to-zh",
+                badge: "弱項複習",
+                promptTitle: "再試一次：呢個單字咩意思？",
+                promptHtml: '<div class="prompt-big word">' + n5.jp + '</div><div class="prompt-sub">' + escHtml(n5.r) + '</div>',
+                say: n5.plain,
+                answer: n5.zh,
+                options: shuffle([n5.zh].concat(dist.map(function (x) { return x.zh; }))),
+                optionClass: "text-md",
+                explain: n5.plain + "（" + n5.r + "）= " + n5.zh,
+                itemKey: n5.plain
+              });
+            }
+          }
+        });
+        return exercises;
+      }
+
+      /* ==================== VIEW SWITCHING ==================== */
+      const mapView = document.getElementById("map-view");
+      const sessionView = document.getElementById("session-view");
+      const timedView = document.getElementById("timed-view");
+      const heartsModal = document.getElementById("hearts-modal");
+      const feedbackBar = document.getElementById("feedback-bar");
+
+      let activeRenderToken = 0;
+      let timedInterval = null;
+
+      function showView(name) {
+        activeRenderToken++;
+        if (timedInterval && name !== "timed") {
+          clearInterval(timedInterval);
+          timedInterval = null;
+        }
+        mapView.hidden = name !== "map";
+        sessionView.hidden = name !== "session";
+        timedView.hidden = name !== "timed";
+        feedbackBar.hidden = true;
+        if (name === "map") renderMap();
+        window.scrollTo(0, 0);
+      }
+
+      /* ==================== MAP VIEW ==================== */
+      let masteryExpanded = false;
+
+      function renderMap() {
+        document.getElementById("stat-streak").textContent = (progress.streak || 0) + " 日";
+        document.getElementById("stat-xp").textContent = (progress.xp || 0) + " XP";
+        document.getElementById("btn-mute").textContent = progress.muted ? "音效：關" : "音效：開";
+        document.getElementById("btn-mute").classList.toggle("active", !progress.muted);
+
+        const isHearts = progress.lifeMode === "hearts";
+        document.getElementById("life-mode-icon").src = isHearts ? "./assets/icons/heart-full.svg" : "./assets/icons/heart-infinity.svg";
+        document.getElementById("life-mode-label").textContent = isHearts ? "挑戰 5 心" : "輕鬆無限心";
+
+        const totalLessons = ALL_LESSONS.length;
+        const doneCount = ALL_LESSONS.filter(function (entry) { return Boolean(progress.completedLessons[entry.lesson.id]); }).length;
+        const pct = totalLessons ? Math.round((doneCount / totalLessons) * 100) : 0;
+        document.getElementById("overall-progress-label").textContent = "已完成 " + doneCount + " / " + totalLessons + " 關（" + pct + "%）";
+        document.getElementById("overall-progress-fill").style.width = pct + "%";
+
+        const bestVals = Object.keys(progress.timedBest || {}).map(function (k) { return progress.timedBest[k] || 0; });
+        const topBest = bestVals.length ? Math.max.apply(null, bestVals) : 0;
+        document.getElementById("timed-best-pill").textContent = "最佳 " + topBest;
+
+        const weakKeys = getWeakKeys();
+        document.getElementById("weak-count-pill").textContent = weakKeys.length + " 項";
+
+        // Quick-jump bar
+        const jumpBar = document.getElementById("unit-jump-bar");
+        jumpBar.innerHTML = '<span class="jump-label"><img class="ui-icon ui-icon-sm" src="./assets/icons/compass-jump.svg" alt="">跳至：</span>';
+        DATA.UNITS.forEach(function (u) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "jump-btn";
+          btn.textContent = u.shortTitle;
+          btn.addEventListener("click", function () {
+            const target = document.getElementById("unit-" + u.id);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+          jumpBar.appendChild(btn);
+        });
+
+        // Recommended lesson = first incomplete
+        const recEntry = ALL_LESSONS.find(function (e) { return !progress.completedLessons[e.lesson.id]; });
+        const recId = recEntry ? recEntry.lesson.id : "";
+
+        const unitsEl = document.getElementById("units-container");
+        unitsEl.innerHTML = "";
+        DATA.UNITS.forEach(function (u) {
+          const uDone = u.lessons.filter(function (l) { return Boolean(progress.completedLessons[l.id]); }).length;
+          const card = document.createElement("section");
+          card.className = "unit-card";
+          card.id = "unit-" + u.id;
+
+          let html = '<div class="unit-head">' +
+            '<div>' +
+            '<div class="unit-kicker">UNIT ' + u.num + '</div>' +
+            '<h2 class="unit-title">' + escHtml(u.title) + '</h2>' +
+            '<p class="unit-desc">' + escHtml(u.desc) + '</p>' +
+            '</div>' +
+            '<div class="unit-badges">' +
+            '<span class="unit-progress-pill">已完成 ' + uDone + ' / ' + u.lessons.length + ' 關</span>' +
+            (u.skippable ? '<span class="skip-pill">可直接跳至此單元開始</span>' : '') +
+            '</div></div>';
+
+          html += '<div class="lesson-grid">';
+          u.lessons.forEach(function (l) {
+            const isDone = Boolean(progress.completedLessons[l.id]);
+            const isFlawless = Boolean(progress.flawlessLessons[l.id]);
+            const isRec = l.id === recId;
+            let cls = "lesson-node";
+            if (isFlawless) cls += " flawless";
+            else if (isDone) cls += " completed";
+            else if (isRec) cls += " recommended";
+
+            let stampHtml = "";
+            if (isFlawless) stampHtml = '<img class="ui-icon" src="./assets/icons/hanko-master.svg" alt="優">';
+            else if (isDone) stampHtml = '<img class="ui-icon" src="./assets/icons/hanko-pass.svg" alt="済">';
+            else if (isRec) stampHtml = '<span class="ln-rec-tag">建議</span>';
+
+            let preview = "";
+            let modesHtml = "";
+            if (l.chars) {
+              preview = l.chars.slice(0, 6).join(" ");
+              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/brush-fude.svg" alt="">' +
+                '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
+                '<img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">' +
+                '<span>寫・選・配對</span>';
+            } else if (l.kind === "dakuten") {
+              preview = DATA.DAKUTEN_ITEMS.filter(function (it) { return l.groups.indexOf(it.group) !== -1; }).slice(0, 5).map(function (it) { return it.h; }).join(" ");
+              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/brush-fude.svg" alt="">' +
+                '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
+                '<span>寫・選・配對</span>';
+            } else if (l.kind === "youon") {
+              preview = l.indices.slice(0, 4).map(function (i) { return DATA.YOUON_ITEMS[i].h; }).join(" ");
+              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
+                '<img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">' +
+                '<span>選・聽・配對</span>';
+            } else if (l.kind === "loanword") {
+              preview = DATA.LOANWORDS.filter(function (w) { return w.group === l.group; }).slice(0, 3).map(function (w) { return w.k; }).join("・");
+              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
+                '<img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">' +
+                '<span>識讀・聽・配對</span>';
+            } else if (l.kind === "n5") {
+              preview = DATA.N5_WORDS.filter(function (w) { return w.group === l.group; }).slice(0, 4).map(function (w) { return w.plain; }).join("・");
+              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
+                '<span>識讀・配對</span>';
+            }
+
+            html += '<button type="button" class="' + cls + '" data-lesson-id="' + l.id + '">' +
+              '<div class="ln-top"><span class="ln-num">U' + u.num + '-' + l.num + '</span>' + stampHtml + '</div>' +
+              '<div class="ln-title">' + escHtml(l.title) + '</div>' +
+              '<div class="ln-preview">' + escHtml(preview) + '</div>' +
+              '<div class="ln-modes">' + modesHtml + '</div>' +
+              '</button>';
+          });
+          html += '</div>';
+          card.innerHTML = html;
+          unitsEl.appendChild(card);
+        });
+
+        renderMasteryGrid();
+      }
+
+      function renderMasteryGrid() {
+        const grid = document.getElementById("mastery-grid");
+        grid.hidden = !masteryExpanded;
+        document.getElementById("mastery-chevron").textContent = masteryExpanded ? "收起" : "展開";
+        document.getElementById("btn-toggle-mastery").setAttribute("aria-expanded", String(masteryExpanded));
+        if (!masteryExpanded) return;
+
+        const keys = DATA.KANA_46.map(function (x) { return x.h; })
+          .concat(DATA.KANA_46.map(function (x) { return x.k; }));
+        const html = keys.map(function (ch) {
+          const lvl = getMasteryLevel(ch);
+          const label = lvl === 3 ? "掌握" : (lvl === 2 ? "熟悉" : (lvl === 1 ? "生疏" : "未練"));
+          const cls = lvl === 3 ? "m-gold" : (lvl === 2 ? "m-mid" : (lvl === 1 ? "m-weak" : ""));
+          return '<div class="mastery-cell ' + cls + '"><div class="mastery-char">' + ch + '</div><div class="mastery-lvl">' + label + '</div></div>';
+        }).join("");
+        grid.innerHTML = html;
+      }
+
+      /* ==================== SESSION ENGINE ==================== */
+      let session = null;
+
+      async function startLessonById(lessonId) {
+        ensureAudio();
+        const entry = ALL_LESSONS.find(function (e) { return e.lesson.id === lessonId; });
+        if (!entry) return;
+        await loadStrokeData();
+        const exercises = buildLessonExercises(entry.lesson);
+        startSession({
+          mode: "lesson",
+          lessonId: entry.lesson.id,
+          unitId: entry.unit.id,
+          title: "U" + entry.unit.num + "-" + entry.lesson.num + " " + entry.lesson.title,
+          queue: exercises,
+          originalCount: exercises.length
+        });
+      }
+
+      async function startWeakReview() {
+        ensureAudio();
+        const weakKeys = getWeakKeys();
+        if (!weakKeys.length) {
+          showToast("目前未有弱項紀錄，先玩一關累積學習數據。");
+          return;
+        }
+        await loadStrokeData();
+        const exercises = buildWeakReviewExercises();
+        if (!exercises.length) {
+          showToast("暫無可複習嘅錯題。");
+          return;
+        }
+        startSession({
+          mode: "weak",
+          lessonId: null,
+          title: "弱項急救複習",
+          queue: exercises,
+          originalCount: exercises.length
+        });
+      }
+
+      function startSession(cfg) {
+        session = {
+          mode: cfg.mode,
+          lessonId: cfg.lessonId,
+          unitId: cfg.unitId || null,
+          title: cfg.title,
+          queue: cfg.queue,
+          initialTotal: cfg.originalCount,
+          idx: 0,
+          hearts: 5,
+          combo: 0,
+          maxCombo: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          answered: false,
+          reviewSet: {},
+          writer: null
+        };
+        showView("session");
+        renderSessionChrome();
+        renderCurrentExercise();
+      }
+
+      function renderSessionChrome() {
+        if (!session) return;
+        const pct = session.queue.length ? Math.round((Math.min(session.idx, session.queue.length) / session.queue.length) * 100) : 0;
+        document.getElementById("session-progress-fill").style.width = pct + "%";
+
+        const comboPill = document.getElementById("session-combo-pill");
+        if (session.combo >= 2) {
+          comboPill.hidden = false;
+          document.getElementById("session-combo-val").textContent = session.combo + " 連擊";
+        } else {
+          comboPill.hidden = true;
+        }
+
+        const heartsBar = document.getElementById("session-hearts-bar");
+        if (progress.lifeMode === "hearts") {
+          let h = "";
+          for (let i = 0; i < 5; i++) {
+            h += '<img class="ui-icon" src="./assets/icons/' + (i < session.hearts ? "heart-full.svg" : "heart-empty.svg") + '" alt="">';
+          }
+          heartsBar.innerHTML = h;
+        } else {
+          heartsBar.innerHTML = '<span class="relaxed-pill"><img class="ui-icon ui-icon-sm" src="./assets/icons/heart-infinity.svg" alt="">輕鬆模式</span>';
+        }
+      }
+
+      function handleOutcome(isCorrect, itemKey, requeueEx, feedbackTitle, feedbackDetail, audioText) {
+        if (!session) return;
+        session.answered = true;
+        recordItemResult(itemKey, isCorrect);
+        if (isCorrect) {
+          session.correctCount += 1;
+          session.combo += 1;
+          if (session.combo > session.maxCombo) session.maxCombo = session.combo;
+          sfxCorrect();
+        } else {
+          session.wrongCount += 1;
+          session.combo = 0;
+          if (progress.lifeMode === "hearts") {
+            session.hearts = Math.max(0, session.hearts - 1);
+          }
+          sfxWrong();
+          if (requeueEx && !requeueEx._isReview) {
+            const clone = Object.assign({}, requeueEx, { _isReview: true });
+            session.queue.push(clone);
+          }
+        }
+        saveProgress();
+        renderSessionChrome();
+
+        feedbackBar.className = "feedback-bar " + (isCorrect ? "ok" : "err");
+        document.getElementById("feedback-icon").src = isCorrect ? "./assets/icons/seal-check.svg" : "./assets/icons/seal-cross.svg";
+        document.getElementById("feedback-title").textContent = feedbackTitle;
+        document.getElementById("feedback-detail").textContent = feedbackDetail || "";
+        const audioBtn = document.getElementById("feedback-audio-btn");
+        if (audioText) {
+          audioBtn.hidden = false;
+          audioBtn.onclick = function () { speakJP(audioText); };
+        } else {
+          audioBtn.hidden = true;
+        }
+        feedbackBar.hidden = false;
+
+        if (!isCorrect && progress.lifeMode === "hearts" && session.hearts <= 0) {
+          setTimeout(function () {
+            if (session && progress.lifeMode === "hearts" && session.hearts <= 0) {
+              heartsModal.classList.add("open");
+            }
+          }, 450);
+        }
+      }
+
+      function advanceExercise() {
+        feedbackBar.hidden = true;
+        if (!session) return;
+        session.idx += 1;
+        session.answered = false;
+        if (session.idx >= session.queue.length) {
+          renderSessionComplete();
+        } else {
+          renderSessionChrome();
+          renderCurrentExercise();
+        }
+      }
+
+      function renderCurrentExercise() {
+        const main = document.getElementById("session-main");
+        const token = ++activeRenderToken;
+        feedbackBar.hidden = true;
+        const ex = session.queue[session.idx];
+        if (!ex) return renderSessionComplete();
+
+        const badgeCls = ex._isReview ? "ex-type-badge review" : "ex-type-badge";
+        const badgeText = ex._isReview ? "錯題複習" : ex.badge;
+
+        if (ex.kind === "choice") {
+          renderChoiceExercise(main, ex, badgeCls, badgeText);
+        } else if (ex.kind === "match") {
+          renderMatchExercise(main, ex, badgeCls, badgeText);
+        } else if (ex.kind === "write") {
+          renderWriteExercise(main, ex, badgeCls, badgeText, token);
+        }
+      }
+
+      function renderChoiceExercise(main, ex, badgeCls, badgeText) {
+        let html = '<div class="ex-meta"><span class="' + badgeCls + '">' + escHtml(badgeText) + '</span>' +
+          '<span style="font-size:0.8rem;color:var(--subtle);">' + (session.idx + 1) + ' / ' + session.queue.length + '</span></div>' +
+          '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + '</h2>' +
+          '<div class="prompt-card">' + ex.promptHtml +
+          '<div class="audio-row">' +
+          '<button type="button" class="btn" id="btn-prompt-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt=""><span>聽發音</span></button>' +
+          (ex.fallbackHint ? '<button type="button" class="btn btn-ghost" id="btn-show-hint">無聲？顯示提示</button>' : '') +
+          '</div>' +
+          (ex.fallbackHint ? '<div class="prompt-sub" id="listen-hint" hidden>' + escHtml(ex.fallbackHint) + '</div>' : '') +
+          '</div>';
+
+        html += '<div class="choice-grid">';
+        ex.options.forEach(function (opt, i) {
+          html += '<button type="button" class="choice-card ' + (ex.optionClass || "") + '" data-opt-idx="' + i + '">' + escHtml(opt) + '</button>';
+        });
+        html += '</div>';
+        main.innerHTML = html;
+
+        document.getElementById("btn-prompt-audio").addEventListener("click", function () { speakJP(ex.say); });
+        const hintBtn = document.getElementById("btn-show-hint");
+        if (hintBtn) {
+          hintBtn.addEventListener("click", function () {
+            document.getElementById("listen-hint").hidden = false;
+            hintBtn.hidden = true;
+          });
+        }
+        if (ex.isListen) {
+          setTimeout(function () { speakJP(ex.say); }, 180);
+        }
+
+        main.querySelectorAll(".choice-card").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (session.answered) return;
+            const picked = ex.options[Number(btn.dataset.optIdx)];
+            const ok = picked === ex.answer;
+            main.querySelectorAll(".choice-card").forEach(function (b, idx) {
+              b.disabled = true;
+              if (ex.options[idx] === ex.answer) b.classList.add("correct");
+            });
+            if (!ok) btn.classList.add("wrong");
+            speakJP(ex.say);
+            handleOutcome(
+              ok,
+              ex.itemKey,
+              ex,
+              ok ? "答啱咗，繼續保持" : "正確答案係：" + ex.answer,
+              ex.explain,
+              ex.say
+            );
+          });
+        });
+      }
+
+      function renderMatchExercise(main, ex, badgeCls, badgeText) {
+        const leftItems = shuffle(ex.pairs.map(function (p) { return { id: p.id, text: p.left, say: p.say, itemKey: p.itemKey }; }));
+        const rightItems = shuffle(ex.pairs.map(function (p) { return { id: p.id, text: p.right, say: p.say, itemKey: p.itemKey }; }));
+        let selectedLeft = null;
+        let selectedRight = null;
+        let matchedCount = 0;
+        let slips = 0;
+        let busy = false;
+
+        let html = '<div class="ex-meta"><span class="' + badgeCls + '">' +
+          '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' + escHtml(badgeText) + '</span>' +
+          '<span style="font-size:0.8rem;color:var(--subtle);">' + (session.idx + 1) + ' / ' + session.queue.length + '</span></div>' +
+          '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + '</h2>' +
+          '<div class="match-board"><div class="match-col" id="m-left"></div><div class="match-col" id="m-right"></div></div>';
+        main.innerHTML = html;
+
+        const leftCol = document.getElementById("m-left");
+        const rightCol = document.getElementById("m-right");
+
+        function tryPair() {
+          if (!selectedLeft || !selectedRight) return;
+          busy = true;
+          if (selectedLeft.dataset.id === selectedRight.dataset.id) {
+            const l = selectedLeft;
+            const r = selectedRight;
+            l.classList.remove("selected");
+            r.classList.remove("selected");
+            l.classList.add("matched");
+            r.classList.add("matched");
+            speakJP(l.dataset.say);
+            sfxCorrect();
+            recordItemResult(l.dataset.key, true);
+            matchedCount += 1;
+            selectedLeft = null;
+            selectedRight = null;
+            busy = false;
+            if (matchedCount >= ex.pairs.length) {
+              setTimeout(function () {
+                handleOutcome(
+                  slips === 0,
+                  null,
+                  null,
+                  slips === 0 ? "全部配對成功" : "完成配對（失誤 " + slips + " 次）",
+                  "善用配對可以加快對假名同字義嘅直接反應。",
+                  null
+                );
+              }, 260);
+            }
+          } else {
+            const l = selectedLeft;
+            const r = selectedRight;
+            slips += 1;
+            recordItemResult(l.dataset.key, false);
+            l.classList.remove("selected");
+            r.classList.remove("selected");
+            l.classList.add("wrong");
+            r.classList.add("wrong");
+            sfxWrong();
+            if (progress.lifeMode === "hearts" && session) {
+              session.hearts = Math.max(0, session.hearts - 1);
+              renderSessionChrome();
+              if (session.hearts <= 0) {
+                setTimeout(function () { heartsModal.classList.add("open"); }, 350);
+              }
+            }
+            setTimeout(function () {
+              l.classList.remove("wrong");
+              r.classList.remove("wrong");
+              selectedLeft = null;
+              selectedRight = null;
+              busy = false;
+            }, 340);
+          }
+        }
+
+        leftItems.forEach(function (it) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "match-card";
+          b.textContent = it.text;
+          b.dataset.id = it.id;
+          b.dataset.say = it.say;
+          b.dataset.key = it.itemKey;
+          b.addEventListener("click", function () {
+            if (busy || b.classList.contains("matched")) return;
+            speakJP(it.say);
+            if (selectedLeft) selectedLeft.classList.remove("selected");
+            selectedLeft = b;
+            b.classList.add("selected");
+            tryPair();
+          });
+          leftCol.appendChild(b);
+        });
+        rightItems.forEach(function (it) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "match-card";
+          b.textContent = it.text;
+          b.dataset.id = it.id;
+          b.dataset.say = it.say;
+          b.dataset.key = it.itemKey;
+          b.addEventListener("click", function () {
+            if (busy || b.classList.contains("matched")) return;
+            if (selectedRight) selectedRight.classList.remove("selected");
+            selectedRight = b;
+            b.classList.add("selected");
+            tryPair();
+          });
+          rightCol.appendChild(b);
+        });
+      }
+
+      function renderWriteExercise(main, ex, badgeCls, badgeText, token) {
+        const strokeInfo = kanaStrokes && kanaStrokes[ex.char];
+        const totalStrokes = strokeInfo && strokeInfo.strokes ? strokeInfo.strokes.length : 0;
+        let showOutline = getMasteryLevel(ex.itemKey) < 2;
+        let showHook = false;
+        let writer = null;
+        let currentMistakes = 0;
+
+        const html = '<div class="ex-meta"><span class="' + badgeCls + '">' +
+          '<img class="ui-icon ui-icon-sm" src="./assets/icons/brush-fude.svg" alt="">' + escHtml(badgeText) + '</span>' +
+          '<span style="font-size:0.8rem;color:var(--subtle);">' + (session.idx + 1) + ' / ' + session.queue.length + '</span></div>' +
+          '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + ' <span style="font-family:var(--font-mono);color:var(--accent);">' + escHtml(ex.romaji) + '</span></h2>' +
+          '<div class="write-wrap">' +
+          '<div class="write-toolbar">' +
+          '<button type="button" class="pill-btn ' + (showOutline ? "active" : "") + '" id="btn-w-trace">描紅模式</button>' +
+          '<button type="button" class="pill-btn ' + (!showOutline ? "active" : "") + '" id="btn-w-blind">默寫模式</button>' +
+          '<button type="button" class="pill-btn" id="btn-w-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">讀音</button>' +
+          '<button type="button" class="pill-btn" id="btn-w-hook">字源提示</button>' +
+          '</div>' +
+          '<div class="hook-box" id="w-hook-box" hidden>' + escHtml(ex.hook || ("對應假名：" + ex.pair)) + '</div>' +
+          '<div class="write-pad-frame"><div id="hanzi-mount"></div></div>' +
+          '<div class="write-status" id="write-status">準備畫布中…</div>' +
+          '<div class="write-toolbar">' +
+          '<button type="button" class="btn" id="btn-w-animate">筆順示範</button>' +
+          '<button type="button" class="btn" id="btn-w-reset">重寫</button>' +
+          '<button type="button" class="btn btn-ghost" id="btn-w-skip">跳過此題</button>' +
+          '</div></div>';
+
+        main.innerHTML = html;
+
+        const statusEl = document.getElementById("write-status");
+        const mount = document.getElementById("hanzi-mount");
+        const btnTrace = document.getElementById("btn-w-trace");
+        const btnBlind = document.getElementById("btn-w-blind");
+        const hookBox = document.getElementById("w-hook-box");
+
+        function getQuizOpts() {
+          return {
+            showHintAfterMisses: 2,
+            highlightOnComplete: true,
+            onMistake: function (sd) {
+              if (token !== activeRenderToken || session.answered) return;
+              currentMistakes = sd.totalMistakes;
+              sfxWrong();
+              statusEl.className = "write-status err";
+              statusEl.textContent = "筆順或方向有少少偏差，跟住高亮提示再試第 " + (sd.strokeNum + 1) + " 畫（失誤 " + sd.totalMistakes + "）";
+            },
+            onCorrectStroke: function (sd) {
+              if (token !== activeRenderToken || session.answered) return;
+              playTone(620 + sd.strokeNum * 55, 0, 0.1, "triangle", 0.05);
+              statusEl.className = "write-status ok";
+              if (sd.strokesRemaining > 0) {
+                statusEl.textContent = "做得好！下一畫：第 " + (sd.strokeNum + 2) + " / " + totalStrokes + " 畫";
+              } else {
+                statusEl.textContent = "筆畫完成！";
+              }
+            },
+            onComplete: function (summary) {
+              if (token !== activeRenderToken || session.answered) return;
+              hookBox.hidden = false;
+              speakJP(ex.say);
+              const ok = summary.totalMistakes <= 2;
+              statusEl.className = "write-status ok";
+              statusEl.textContent = "完成「" + ex.char + "」（失誤 " + summary.totalMistakes + " 次）";
+              handleOutcome(
+                ok,
+                ex.itemKey,
+                summary.totalMistakes >= 3 ? ex : null,
+                ok ? "書寫完成：「" + ex.char + "」" : "寫完喇，建議最後再練一次「" + ex.char + "」",
+                ex.char + "（" + ex.romaji + "）｜對應 " + ex.pair + (ex.hook ? "｜" + ex.hook : ""),
+                ex.say
+              );
+            }
+          };
+        }
+
+        function initWriter() {
+          if (token !== activeRenderToken) return;
+          mount.innerHTML = "";
+          currentMistakes = 0;
+          const padFrame = mount.parentElement;
+          const size = Math.max(200, Math.min(252, (padFrame.clientWidth || 260) - 8));
+
+          if (!window.HanziWriter || !strokeInfo) {
+            statusEl.className = "write-status err";
+            statusEl.textContent = "暫未能載入此字嘅筆順資料，請按「跳過此題」。";
+            return;
+          }
+
+          writer = window.HanziWriter.create("hanzi-mount", ex.char, {
+            width: size,
+            height: size,
+            padding: 16,
+            showOutline: showOutline,
+            showCharacter: false,
+            strokeColor: "#1f2933",
+            outlineColor: "#d6d1c6",
+            drawingColor: "#2b4162",
+            drawingWidth: 11,
+            highlightColor: "#b4533c",
+            radicalColor: "#2b4162",
+            strokeAnimationSpeed: 1.15,
+            delayBetweenStrokes: 180,
+            charDataLoader: function (ch, onLoad, onError) {
+              if (kanaStrokes && kanaStrokes[ch]) onLoad(kanaStrokes[ch]);
+              else onError(new Error("Missing stroke data for " + ch));
+            }
+          });
+          statusEl.className = "write-status";
+          statusEl.textContent = (showOutline ? "跟住淺灰底字寫" : "憑記憶默寫") + "：共 " + totalStrokes + " 畫（可按「筆順示範」）";
+          writer.quiz(getQuizOpts());
+        }
+
+        btnTrace.addEventListener("click", function () {
+          showOutline = true;
+          btnTrace.classList.add("active");
+          btnBlind.classList.remove("active");
+          if (writer && !session.answered) {
+            writer.showOutline();
+            statusEl.className = "write-status";
+            statusEl.textContent = "已切換描紅模式（共 " + totalStrokes + " 畫）";
+          }
+        });
+        btnBlind.addEventListener("click", function () {
+          showOutline = false;
+          btnBlind.classList.add("active");
+          btnTrace.classList.remove("active");
+          if (writer && !session.answered) {
+            writer.hideOutline();
+            statusEl.className = "write-status";
+            statusEl.textContent = "已切換默寫模式（共 " + totalStrokes + " 畫）";
+          }
+        });
+        document.getElementById("btn-w-audio").addEventListener("click", function () { speakJP(ex.say); });
+        document.getElementById("btn-w-hook").addEventListener("click", function () {
+          showHook = !showHook;
+          hookBox.hidden = !showHook;
+        });
+        document.getElementById("btn-w-animate").addEventListener("click", function () {
+          if (!writer || session.answered) return;
+          statusEl.className = "write-status";
+          statusEl.textContent = "示範筆順中…";
+          writer.animateCharacter({
+            onComplete: function () {
+              if (token !== activeRenderToken || session.answered) return;
+              writer.hideCharacter();
+              if (showOutline) writer.showOutline();
+              else writer.hideOutline();
+              writer.quiz(getQuizOpts());
+              statusEl.textContent = "輪到你寫：共 " + totalStrokes + " 畫";
+            }
+          });
+        });
+        document.getElementById("btn-w-reset").addEventListener("click", function () {
+          if (session.answered) return;
+          initWriter();
+        });
+        document.getElementById("btn-w-skip").addEventListener("click", function () {
+          if (session.answered) return;
+          advanceExercise();
+        });
+
+        initWriter();
+      }
+
+      function renderSessionComplete() {
+        sfxComplete();
+        const total = session.correctCount + session.wrongCount;
+        const acc = total ? Math.round((session.correctCount / total) * 100) : 100;
+        const flawless = session.wrongCount === 0 && total > 0;
+        const xpEarned = Math.max(10, session.correctCount * 10 + (flawless ? 20 : 0));
+
+        progress.xp = (progress.xp || 0) + xpEarned;
+        bumpStreak();
+        if (session.lessonId) {
+          progress.completedLessons[session.lessonId] = true;
+          if (flawless) progress.flawlessLessons[session.lessonId] = true;
+        }
+        saveProgress();
+
+        // Next lesson button
+        let nextLesson = null;
+        if (session.lessonId) {
+          const idx = ALL_LESSONS.findIndex(function (e) { return e.lesson.id === session.lessonId; });
+          if (idx >= 0 && idx + 1 < ALL_LESSONS.length) nextLesson = ALL_LESSONS[idx + 1];
+        }
+
+        document.getElementById("session-progress-fill").style.width = "100%";
+        const stamp = flawless ? "./assets/icons/hanko-master.svg" : "./assets/icons/hanko-pass.svg";
+        const main = document.getElementById("session-main");
+        main.innerHTML = '<div class="summary-card">' +
+          '<img class="scroll-banner-img" src="./assets/icons/scroll-banner.svg" alt="">' +
+          '<img class="ui-icon ui-icon-xl" src="' + stamp + '" alt="">' +
+          '<h2>' + (flawless ? "全對通關！" : "本關完成！") + '</h2>' +
+          '<p>' + escHtml(session.title) + ' — 今日連續打卡 ' + progress.streak + ' 日</p>' +
+          '<div class="summary-stats">' +
+          '<div class="sum-box"><div class="sum-val">+' + xpEarned + '</div><div class="sum-lbl">獲得 XP</div></div>' +
+          '<div class="sum-box"><div class="sum-val">' + acc + '%</div><div class="sum-lbl">準確率</div></div>' +
+          '<div class="sum-box"><div class="sum-val">' + session.maxCombo + '</div><div class="sum-lbl">最高連擊</div></div>' +
+          '</div>' +
+          '<div class="summary-actions">' +
+          (nextLesson ? '<button type="button" class="btn btn-primary" id="btn-sum-next">下一關：' + escHtml(nextLesson.lesson.title) + '</button>' : '') +
+          '<button type="button" class="btn" id="btn-sum-map">返回關卡地圖</button>' +
+          '</div></div>';
+
+        const nextBtn = document.getElementById("btn-sum-next");
+        if (nextBtn) nextBtn.addEventListener("click", function () { startLessonById(nextLesson.lesson.id); });
+        document.getElementById("btn-sum-map").addEventListener("click", function () { showView("map"); });
+      }
+
+      /* ==================== TIMED MATCH MADNESS ==================== */
+      let timedScope = "hira";
+
+      function getTimedPool(scope) {
+        if (scope === "hira") {
+          return DATA.KANA_46.map(function (x) { return { id: x.h, left: x.h, right: x.r, say: x.h }; });
+        }
+        if (scope === "kata") {
+          return DATA.KANA_46.map(function (x) { return { id: x.k, left: x.k, right: x.h, say: x.k }; });
+        }
+        if (scope === "confuse") {
+          const chars = ["シ", "ツ", "ン", "ソ", "わ", "れ", "ね", "め", "ぬ", "ク", "タ", "ケ", "フ", "ワ", "ウ", "ラ", "さ", "き", "る", "ろ"];
+          return chars.map(function (c) { return { id: c, left: c, right: KANA_MAP[c].r, say: c }; });
+        }
+        if (scope === "dakuten") {
+          return DATA.DAKUTEN_ITEMS.map(function (x) { return { id: x.h, left: x.h, right: x.r, say: x.h }; });
+        }
+        return DATA.LOANWORDS.map(function (w) { return { id: w.k, left: w.k, right: w.zh, say: w.k }; })
+          .concat(DATA.N5_WORDS.map(function (w) { return { id: w.plain, left: w.plain, right: w.zh, say: w.plain }; }));
+      }
+
+      function renderTimedIntro() {
+        showView("timed");
+        document.getElementById("timed-timer-fill").style.width = "100%";
+        document.getElementById("timed-sec-chip").textContent = "60 秒";
+        const scopes = [
+          { id: "hira", label: "平假名" },
+          { id: "kata", label: "片假名・平假" },
+          { id: "confuse", label: "易混淆字" },
+          { id: "dakuten", label: "濁音・半濁音" },
+          { id: "words", label: "外來語・N5" }
+        ];
+        const main = document.getElementById("timed-main");
+        const best = (progress.timedBest && progress.timedBest[timedScope]) || 0;
+        let html = '<div class="summary-card">' +
+          '<img class="ui-icon ui-icon-xl" src="./assets/icons/cards-match.svg" alt="">' +
+          '<h2>限時配對挑戰（60 秒）</h2>' +
+          '<p>揀選範圍開始，每消走一對即時補新卡，訓練瞬間認讀反射。</p>' +
+          '<div class="chip-row">';
+        scopes.forEach(function (s) {
+          html += '<button type="button" class="chip ' + (timedScope === s.id ? "active" : "") + '" data-tscope="' + s.id + '">' + s.label + '</button>';
+        });
+        html += '</div>' +
+          '<p style="font-weight:700;color:var(--primary);margin-bottom:16px;">目前範圍最高紀錄：' + best + ' 對</p>' +
+          '<button type="button" class="btn btn-primary" id="btn-start-timed-run">開始 60 秒挑戰</button>' +
+          '</div>';
+        main.innerHTML = html;
+
+        main.querySelectorAll("[data-tscope]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            timedScope = btn.dataset.tscope;
+            renderTimedIntro();
+          });
+        });
+        document.getElementById("btn-start-timed-run").addEventListener("click", startTimedRun);
+      }
+
+      function startTimedRun() {
+        ensureAudio();
+        const pool = getTimedPool(timedScope);
+        const SLOTS = 5;
+        let timeLeft = 60;
+        let score = 0;
+        let combo = 0;
+        let selL = -1;
+        let selR = -1;
+        let busy = false;
+        let deck = shuffle(pool);
+        let deckPos = 0;
+
+        function nextItem() {
+          if (deckPos >= deck.length) { deck = shuffle(pool); deckPos = 0; }
+          return deck[deckPos++];
+        }
+
+        const leftSlots = [];
+        const rightSlots = [];
+        const usedIds = {};
+        function refillOne(idxL, idxR) {
+          let item = nextItem();
+          let guard = 0;
+          while (usedIds[item.id] && guard++ < 40) item = nextItem();
+          usedIds[item.id] = true;
+          leftSlots[idxL] = item;
+          rightSlots[idxR] = item;
+        }
+        const initItems = [];
+        for (let i = 0; i < SLOTS; i++) {
+          let it = nextItem();
+          let guard = 0;
+          while (usedIds[it.id] && guard++ < 40) it = nextItem();
+          usedIds[it.id] = true;
+          initItems.push(it);
+        }
+        const initRight = shuffle(initItems);
+        for (let i = 0; i < SLOTS; i++) {
+          leftSlots[i] = initItems[i];
+          rightSlots[i] = initRight[i];
+        }
+
+        const main = document.getElementById("timed-main");
+        main.innerHTML = '<div class="timed-stats">' +
+          '<span id="t-score">配對：0</span>' +
+          '<span id="t-combo" style="color:var(--accent);">連擊：0</span>' +
+          '</div>' +
+          '<div class="match-board"><div class="match-col" id="t-left"></div><div class="match-col" id="t-right"></div></div>';
+
+        const colL = document.getElementById("t-left");
+        const colR = document.getElementById("t-right");
+
+        function renderSlots() {
+          colL.innerHTML = "";
+          colR.innerHTML = "";
+          leftSlots.forEach(function (it, i) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "match-card" + (selL === i ? " selected" : "");
+            b.textContent = it.left;
+            b.addEventListener("click", function () {
+              if (busy) return;
+              speakJP(it.say);
+              selL = i;
+              renderSlots();
+              checkMatch();
+            });
+            colL.appendChild(b);
+          });
+          rightSlots.forEach(function (it, i) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "match-card" + (selR === i ? " selected" : "");
+            b.textContent = it.right;
+            b.addEventListener("click", function () {
+              if (busy) return;
+              selR = i;
+              renderSlots();
+              checkMatch();
+            });
+            colR.appendChild(b);
+          });
+        }
+
+        function checkMatch() {
+          if (selL < 0 || selR < 0) return;
+          const li = leftSlots[selL];
+          const ri = rightSlots[selR];
+          if (li.id === ri.id) {
+            score += 1;
+            combo += 1;
+            sfxCorrect();
+            delete usedIds[li.id];
+            refillOne(selL, selR);
+            selL = -1;
+            selR = -1;
+            document.getElementById("t-score").textContent = "配對：" + score;
+            document.getElementById("t-combo").textContent = "連擊：" + combo;
+            renderSlots();
+          } else {
+            busy = true;
+            combo = 0;
+            sfxWrong();
+            document.getElementById("t-combo").textContent = "連擊：0";
+            const bl = colL.children[selL];
+            const br = colR.children[selR];
+            if (bl) bl.classList.add("wrong");
+            if (br) br.classList.add("wrong");
+            setTimeout(function () {
+              selL = -1;
+              selR = -1;
+              busy = false;
+              renderSlots();
+            }, 260);
+          }
+        }
+
+        renderSlots();
+
+        if (timedInterval) clearInterval(timedInterval);
+        timedInterval = setInterval(function () {
+          timeLeft -= 1;
+          document.getElementById("timed-sec-chip").textContent = Math.max(0, timeLeft) + " 秒";
+          document.getElementById("timed-timer-fill").style.width = Math.max(0, (timeLeft / 60) * 100) + "%";
+          if (timeLeft <= 0) {
+            clearInterval(timedInterval);
+            timedInterval = null;
+            finishTimedRun(score);
+          }
+        }, 1000);
+      }
+
+      function finishTimedRun(score) {
+        sfxComplete();
+        const prev = (progress.timedBest && progress.timedBest[timedScope]) || 0;
+        const isRecord = score > prev;
+        if (!progress.timedBest) progress.timedBest = {};
+        if (isRecord) progress.timedBest[timedScope] = score;
+        const xp = score * 2;
+        progress.xp = (progress.xp || 0) + xp;
+        if (score > 0) bumpStreak();
+        saveProgress();
+
+        const main = document.getElementById("timed-main");
+        main.innerHTML = '<div class="summary-card">' +
+          '<img class="ui-icon ui-icon-xl" src="./assets/icons/' + (isRecord ? "hanko-master.svg" : "hanko-pass.svg") + '" alt="">' +
+          '<h2>' + (isRecord ? "刷新紀錄！" : "時間到！") + '</h2>' +
+          '<p>60 秒內完成 ' + score + ' 對配對，獲得 +' + xp + ' XP。</p>' +
+          '<div class="summary-stats">' +
+          '<div class="sum-box"><div class="sum-val">' + score + '</div><div class="sum-lbl">本次配對</div></div>' +
+          '<div class="sum-box"><div class="sum-val">' + Math.max(prev, score) + '</div><div class="sum-lbl">最高紀錄</div></div>' +
+          '<div class="sum-box"><div class="sum-val">+' + xp + '</div><div class="sum-lbl">獲得 XP</div></div>' +
+          '</div>' +
+          '<div class="summary-actions">' +
+          '<button type="button" class="btn btn-primary" id="btn-timed-again">再挑戰一次</button>' +
+          '<button type="button" class="btn" id="btn-timed-home">返回關卡地圖</button>' +
+          '</div></div>';
+        document.getElementById("btn-timed-again").addEventListener("click", renderTimedIntro);
+        document.getElementById("btn-timed-home").addEventListener("click", function () { showView("map"); });
+      }
+
+      /* ==================== EVENTS ==================== */
+      document.getElementById("units-container").addEventListener("click", function (e) {
+        const node = e.target.closest("[data-lesson-id]");
+        if (node) startLessonById(node.dataset.lessonId);
+      });
+
+      document.getElementById("btn-life-mode").addEventListener("click", function () {
+        progress.lifeMode = progress.lifeMode === "hearts" ? "relaxed" : "hearts";
+        saveProgress();
+        renderMap();
+        showToast(progress.lifeMode === "hearts" ? "已切換為挑戰模式（5 粒心）" : "已切換為輕鬆模式（無限心）");
+      });
+
+      document.getElementById("btn-mute").addEventListener("click", function () {
+        progress.muted = !progress.muted;
+        saveProgress();
+        renderMap();
+      });
+
+      document.getElementById("btn-toggle-mastery").addEventListener("click", function () {
+        masteryExpanded = !masteryExpanded;
+        renderMasteryGrid();
+      });
+
+      document.getElementById("btn-open-timed").addEventListener("click", renderTimedIntro);
+      document.getElementById("btn-start-weak").addEventListener("click", startWeakReview);
+
+      document.getElementById("btn-exit-session").addEventListener("click", function () { showView("map"); });
+      document.getElementById("btn-exit-timed").addEventListener("click", function () { showView("map"); });
+      document.getElementById("btn-feedback-next").addEventListener("click", advanceExercise);
+
+      document.getElementById("btn-hearts-switch-relaxed").addEventListener("click", function () {
+        progress.lifeMode = "relaxed";
+        saveProgress();
+        heartsModal.classList.remove("open");
+        renderSessionChrome();
+        showToast("已切換輕鬆模式，繼續完成本關！");
+      });
+      document.getElementById("btn-hearts-restart").addEventListener("click", function () {
+        heartsModal.classList.remove("open");
+        if (session && session.lessonId) startLessonById(session.lessonId);
+        else startWeakReview();
+      });
+      document.getElementById("btn-hearts-exit").addEventListener("click", function () {
+        heartsModal.classList.remove("open");
+        showView("map");
+      });
+
+      /* Service Worker offline caching */
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+      }
+
+      /* Warm stroke data in background & render map */
+      renderMap();
+      loadStrokeData();
+    })();
+  </script>
+</body>
+</html>

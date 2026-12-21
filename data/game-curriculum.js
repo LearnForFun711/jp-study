@@ -1,0 +1,390 @@
+/* Japanese Study Game Curriculum — aligned with index.html, zero emojis */
+(function (global) {
+  "use strict";
+
+  const KANA_46 = [
+    { h: "あ", k: "ア", r: "a", row: "a", hHook: "源自草書「安」字", kHook: "似「あ」簡化咗右半邊，像屋簷一角" },
+    { h: "い", k: "イ", r: "i", row: "a", hHook: "源自「以」字左右兩筆", kHook: "似中文「單人旁 亻」" },
+    { h: "う", k: "ウ", r: "u", row: "a", hHook: "源自「宇」字寶蓋頭簡寫", kHook: "似中文「寶蓋頭 宀」，比「う」方正" },
+    { h: "え", k: "エ", r: "e", row: "a", hHook: "源自「衣」字草書", kHook: "完全係中文「工」字" },
+    { h: "お", k: "オ", r: "o", row: "a", hHook: "源自「於」字草書", kHook: "似中文「才」字（一橫一直一撇）" },
+
+    { h: "か", k: "カ", r: "ka", row: "k", hHook: "源自「加」字（力＋右邊一點）", kHook: "直接係「か」去掉一點，似「力」" },
+    { h: "き", k: "キ", r: "ki", row: "k", hHook: "源自「幾」，像一條鎖匙 (Key)", kHook: "「き」去掉底部個彎，剩兩橫一斜直" },
+    { h: "く", k: "ク", r: "ku", row: "k", hHook: "源自「久」，像個向左開口嘅角", kHook: "似「久」字上半，唔好同「ケ」「タ」撈亂" },
+    { h: "け", k: "ケ", r: "ke", row: "k", hHook: "源自「計」字草書", kHook: "似「竹」字左邊一半（左撇＋橫＋撇）" },
+    { h: "こ", k: "コ", r: "ko", row: "k", hHook: "源自「己」字上下兩弧", kHook: "「こ」兩橫連埋右邊，似「コ」字括號" },
+
+    { h: "さ", k: "サ", r: "sa", row: "s", hHook: "源自「左」，似「き」少一橫", kHook: "似中文「草字頭 艹」，右豎向左彎" },
+    { h: "し", k: "シ", r: "shi", row: "s", hHook: "源自「之」，像魚鉤向上彎", kHook: "兩點偏橫＋由下向上挑（對應「し」向上彎）" },
+    { h: "す", k: "ス", r: "su", row: "s", hHook: "源自「寸」，一橫一豎打圈向下", kHook: "似一個人張開腳跑步（橫撇＋點）" },
+    { h: "せ", k: "セ", r: "se", row: "s", hHook: "源自「世」字草書", kHook: "「せ」少咗中間嗰筆，似中文「世」簡寫" },
+    { h: "そ", k: "ソ", r: "so", row: "s", hHook: "源自「曾」字草書，一筆蛇形", kHook: "一點偏豎＋由上向下撇（對照「ツ」兩點）" },
+
+    { h: "た", k: "タ", r: "ta", row: "t", hHook: "源自「太」，左「ナ」右「こ」", kHook: "似中文「夕」字（比「ク」多中間一點）" },
+    { h: "ち", k: "チ", r: "chi", row: "t", hHook: "源自「知」，似數字「5」", kHook: "似中文「千」字" },
+    { h: "つ", k: "ツ", r: "tsu", row: "t", hHook: "源自「川」，似浪花向右彎包", kHook: "兩點偏豎＋由上向下撇（對應「つ」向下包）" },
+    { h: "て", k: "テ", r: "te", row: "t", hHook: "源自「天」，一筆畫成「て」", kHook: "兩橫加一撇（似「天」字簡化）" },
+    { h: "と", k: "ト", r: "to", row: "t", hHook: "源自「止」，一斜豎加一個圓彎", kHook: "似中文「卜」字" },
+
+    { h: "な", k: "ナ", r: "na", row: "n", hHook: "源自「奈」字草書", kHook: "「な」左上角十字符號（橫＋撇）" },
+    { h: "に", k: "ニ", r: "ni", row: "n", hHook: "源自「仁」，左豎右「こ」", kHook: "完全係中文「二」字（日文二就讀 ni）" },
+    { h: "ぬ", k: "ヌ", r: "nu", row: "n", hHook: "源自「奴」，比「め」多一個小圈尾", kHook: "似中文「又」字（比「ス」多交叉穿出）" },
+    { h: "ね", k: "ネ", r: "ne", row: "n", hHook: "源自「祢」，同「れ」「わ」留意右尾打圈", kHook: "似中文「示字旁 礻」" },
+    { h: "の", k: "ノ", r: "no", row: "n", hHook: "源自「乃」，一筆畫個圓圈", kHook: "得一撇，係「の」起筆嗰一劃" },
+
+    { h: "は", k: "ハ", r: "ha", row: "h", hHook: "源自「波」，作助詞時讀作 wa", kHook: "似中文「八」字" },
+    { h: "ひ", k: "ヒ", r: "hi", row: "h", hHook: "源自「比」，像微笑的嘴巴", kHook: "似「匕」字（橫＋豎彎鉤）" },
+    { h: "ふ", k: "フ", r: "fu", row: "h", hHook: "源自「不」，像富士山山形", kHook: "一橫一撇，像個「7」字（無頂上點）" },
+    { h: "へ", k: "ヘ", r: "he", row: "h", hHook: "源自「部」，作助詞時讀作 e", kHook: "同平假名「へ」幾乎一樣，起角少少" },
+    { h: "ほ", k: "ホ", r: "ho", row: "h", hHook: "源自「保」，比「は」多頂上一橫", kHook: "似中文「木」字（下面兩點分開）" },
+
+    { h: "ま", k: "マ", r: "ma", row: "m", hHook: "源自「末」，兩橫一豎下打圈", kHook: "橫折＋一點，唔好同「ア」撈亂" },
+    { h: "み", k: "ミ", r: "mi", row: "m", hHook: "源自「美」，似數字 21 連寫", kHook: "三條微斜橫線（似中文「三」）" },
+    { h: "む", k: "ム", r: "mu", row: "m", hHook: "源自「武」，一橫打圈向右勾加點", kHook: "似「私」字右邊「厶」" },
+    { h: "め", k: "メ", r: "me", row: "m", hHook: "源自「女」，比「ぬ」少最後小圈", kHook: "一個交叉（長撇＋短點），似「め」中心交叉" },
+    { h: "も", k: "モ", r: "mo", row: "m", hHook: "源自「毛」，像釣魚鉤加兩橫", kHook: "「も」變方正，兩橫一豎彎" },
+
+    { h: "や", k: "ヤ", r: "ya", row: "y", hHook: "源自「也」字草書", kHook: "「や」去掉右邊一點並拉直" },
+    { h: "ゆ", k: "ユ", r: "yu", row: "y", hHook: "源自「由」，像一條游水嘅魚", kHook: "似向上嘅「コ」加長底橫" },
+    { h: "よ", k: "ヨ", r: "yo", row: "y", hHook: "源自「与」，橫＋豎下打圈", kHook: "似左右反轉嘅英文字母「E」" },
+
+    { h: "ら", k: "ラ", r: "ra", row: "r", hHook: "源自「良」，一點加數字 5 形", kHook: "一橫加「フ」（像「ら」拉直）" },
+    { h: "り", k: "リ", r: "ri", row: "r", hHook: "源自「利」字右邊立刀旁", kHook: "同「り」幾乎一樣，左短豎右長撇" },
+    { h: "る", k: "ル", r: "ru", row: "r", hHook: "源自「留」，似數字 3 尾端打圈", kHook: "似中文「儿」（左撇右豎提）" },
+    { h: "れ", k: "レ", r: "re", row: "r", hHook: "源自「礼」，右邊向上挑出（不打圈）", kHook: "似「ル」右半邊（豎提）" },
+    { h: "ろ", k: "ロ", r: "ro", row: "r", hHook: "源自「呂」，似「る」但尾端無圈", kHook: "完全係中文「口」字" },
+
+    { h: "わ", k: "ワ", r: "wa", row: "w", hHook: "源自「和」，右邊圓弧向內收", kHook: "「ウ」去掉頂上嗰點（短豎＋橫撇）" },
+    { h: "を", k: "ヲ", r: "wo", row: "w", hHook: "源自「遠」，作賓語助詞讀作 o", kHook: "兩橫加一撇（很少用）" },
+    { h: "ん", k: "ン", r: "n", row: "w", hHook: "源自「无」，似英文字母 h，永遠不放字首", kHook: "一點偏橫＋由下向上挑（對照「シ」兩點）" }
+  ];
+
+  const DAKUTEN_ITEMS = [
+    { h: "が", k: "ガ", r: "ga", baseH: "か", baseK: "カ", group: "ga", hook: "か行加兩點濁音符號，聲帶震動讀 g" },
+    { h: "ぎ", k: "ギ", r: "gi", baseH: "き", baseK: "キ", group: "ga", hook: "き／キ 加濁點，讀 gi" },
+    { h: "ぐ", k: "グ", r: "gu", baseH: "く", baseK: "ク", group: "ga", hook: "く／ク 加濁點，讀 gu" },
+    { h: "げ", k: "ゲ", r: "ge", baseH: "け", baseK: "ケ", group: "ga", hook: "け／ケ 加濁點，讀 ge" },
+    { h: "ご", k: "ゴ", r: "go", baseH: "こ", baseK: "コ", group: "ga", hook: "こ／コ 加濁點，讀 go" },
+
+    { h: "ざ", k: "ザ", r: "za", baseH: "さ", baseK: "サ", group: "za", hook: "さ／サ 加濁點，讀 za" },
+    { h: "じ", k: "ジ", r: "ji", baseH: "し", baseK: "シ", group: "za", hook: "し／シ 加濁點，特別讀作 ji" },
+    { h: "ず", k: "ズ", r: "zu", baseH: "す", baseK: "ス", group: "za", hook: "す／ス 加濁點，讀 zu" },
+    { h: "ぜ", k: "ゼ", r: "ze", baseH: "せ", baseK: "セ", group: "za", hook: "せ／セ 加濁點，讀 ze" },
+    { h: "ぞ", k: "ゾ", r: "zo", baseH: "そ", baseK: "ソ", group: "za", hook: "そ／ソ 加濁點，讀 zo" },
+
+    { h: "だ", k: "ダ", r: "da", baseH: "た", baseK: "タ", group: "da", hook: "た／タ 加濁點，讀 da" },
+    { h: "ぢ", k: "ヂ", r: "ji", baseH: "ち", baseK: "チ", group: "da", hook: "ち／チ 加濁點，現代多數讀 ji（較少見）" },
+    { h: "づ", k: "ヅ", r: "zu", baseH: "つ", baseK: "ツ", group: "da", hook: "つ／ツ 加濁點，現代多數讀 zu（較少見）" },
+    { h: "で", k: "デ", r: "de", baseH: "て", baseK: "テ", group: "da", hook: "て／テ 加濁點，讀 de" },
+    { h: "ど", k: "ド", r: "do", baseH: "と", baseK: "ト", group: "da", hook: "と／ト 加濁點，讀 do" },
+
+    { h: "ば", k: "バ", r: "ba", baseH: "は", baseK: "ハ", group: "ba", hook: "は／ハ 加兩點濁音，讀 b" },
+    { h: "び", k: "ビ", r: "bi", baseH: "ひ", baseK: "ヒ", group: "ba", hook: "ひ／ヒ 加濁點，讀 bi" },
+    { h: "ぶ", k: "ブ", r: "bu", baseH: "ふ", baseK: "フ", group: "ba", hook: "ふ／フ 加濁點，讀 bu" },
+    { h: "べ", k: "ベ", r: "be", baseH: "へ", baseK: "ヘ", group: "ba", hook: "へ／ヘ 加濁點，讀 be" },
+    { h: "ぼ", k: "ボ", r: "bo", baseH: "ほ", baseK: "ホ", group: "ba", hook: "ほ／ホ 加濁點，讀 bo" },
+
+    { h: "ぱ", k: "パ", r: "pa", baseH: "は", baseK: "ハ", group: "pa", hook: "は／ハ 加右上小圈「半濁音」，讀 p" },
+    { h: "ぴ", k: "ピ", r: "pi", baseH: "ひ", baseK: "ヒ", group: "pa", hook: "ひ／ヒ 加小圈，讀 pi" },
+    { h: "ぷ", k: "プ", r: "pu", baseH: "ふ", baseK: "フ", group: "pa", hook: "ふ／フ 加小圈，讀 pu" },
+    { h: "ぺ", k: "ペ", r: "pe", baseH: "へ", baseK: "ヘ", group: "pa", hook: "へ／ヘ 加小圈，讀 pe" },
+    { h: "ぽ", k: "ポ", r: "po", baseH: "ほ", baseK: "ホ", group: "pa", hook: "ほ／ホ 加小圈，讀 po" }
+  ];
+
+  const YOUON_ITEMS = [
+    { h: "きゃ", k: "キャ", r: "kya", ex: "きゃく", exZh: "客人" },
+    { h: "きゅ", k: "キュ", r: "kyu", ex: "きゅう", exZh: "九" },
+    { h: "きょ", k: "キョ", r: "kyo", ex: "きょう", exZh: "今天" },
+    { h: "しゃ", k: "シャ", r: "sha", ex: "しゃしん", exZh: "相片" },
+    { h: "しゅ", k: "シュ", r: "shu", ex: "しゅみ", exZh: "興趣" },
+    { h: "しょ", k: "ショ", r: "sho", ex: "しょうゆ", exZh: "豉油" },
+    { h: "ちゃ", k: "チャ", r: "cha", ex: "おちゃ", exZh: "茶" },
+    { h: "ちゅ", k: "チュ", r: "chu", ex: "ちゅうい", exZh: "注意" },
+    { h: "ちょ", k: "チョ", r: "cho", ex: "ちょっと", exZh: "稍微／等一下" },
+    { h: "にゃ", k: "ニャ", r: "nya", ex: "にゃんこ", exZh: "小貓" },
+    { h: "にゅ", k: "ニュ", r: "nyu", ex: "ぎゅうにゅう", exZh: "牛奶" },
+    { h: "にょ", k: "ニョ", r: "nyo", ex: "にょうぼう", exZh: "妻子（古風）" },
+    { h: "ひゃ", k: "ヒャ", r: "hya", ex: "ひゃくえん", exZh: "100日圓" },
+    { h: "ひゅ", k: "ヒュ", r: "hyu", ex: "ヒューマン", exZh: "人類（外來）" },
+    { h: "ひょ", k: "ヒョ", r: "hyo", ex: "ひょう", exZh: "豹／表格" },
+    { h: "りゃ", k: "リャ", r: "rya", ex: "りゃくご", exZh: "簡稱" },
+    { h: "りゅ", k: "リュ", r: "ryu", ex: "りゅうがく", exZh: "留學" },
+    { h: "りょ", k: "リョ", r: "ryo", ex: "りょこう", exZh: "旅行" },
+    { h: "ぎょ", k: "ギョ", r: "gyo", ex: "ぎょうざ", exZh: "餃子" },
+    { h: "じゃ", k: "ジャ", r: "ja", ex: "じゃあ", exZh: "那麼" },
+    { h: "びょ", k: "ビョ", r: "byo", ex: "びょういん", exZh: "醫院" }
+  ];
+
+  const LOANWORDS = [
+    { k: "ラーメン", r: "raamen", zh: "拉麵", group: "food" },
+    { k: "メニュー", r: "menyuu", zh: "餐牌／菜單", group: "food" },
+    { k: "コーヒー", r: "koohii", zh: "咖啡", group: "food" },
+    { k: "アイス", r: "aisu", zh: "凍飲／雪糕", group: "food" },
+    { k: "ホット", r: "hotto", zh: "熱飲", group: "food" },
+    { k: "ビール", r: "biiru", zh: "啤酒", group: "food" },
+
+    { k: "ホテル", r: "hoteru", zh: "酒店", group: "travel" },
+    { k: "チェックイン", r: "chekku-in", zh: "辦理入住", group: "travel" },
+    { k: "パスポート", r: "pasupooto", zh: "護照", group: "travel" },
+    { k: "ゲート", r: "geeto", zh: "登機閘口", group: "travel" },
+    { k: "タクシー", r: "takushii", zh: "的士", group: "travel" },
+    { k: "バス", r: "basu", zh: "巴士", group: "travel" },
+    { k: "エレベーター", r: "erebeetaa", zh: "升降機", group: "travel" },
+
+    { k: "トイレ", r: "toire", zh: "洗手間", group: "daily" },
+    { k: "コンビニ", r: "konbini", zh: "便利店", group: "daily" },
+    { k: "クレジットカード", r: "kurejitto kaado", zh: "信用卡", group: "daily" },
+    { k: "レシート", r: "reshiito", zh: "收據", group: "daily" },
+    { k: "レジ", r: "reji", zh: "收銀台", group: "daily" },
+    { k: "サイズ", r: "saizu", zh: "尺碼", group: "daily" },
+    { k: "スマートフォン", r: "sumaatofon", zh: "智能手機", group: "daily" }
+  ];
+
+  const N5_WORDS = [
+    /* Verbs */
+    { jp: "<ruby>行<rt>い</rt></ruby>く", plain: "いく", r: "iku", zh: "去", group: "verb" },
+    { jp: "<ruby>来<rt>く</rt></ruby>る", plain: "くる", r: "kuru", zh: "來", group: "verb" },
+    { jp: "<ruby>食<rt>た</rt></ruby>べる", plain: "たべる", r: "taberu", zh: "吃", group: "verb" },
+    { jp: "<ruby>飲<rt>の</rt></ruby>む", plain: "のむ", r: "nomu", zh: "喝", group: "verb" },
+    { jp: "<ruby>見<rt>み</rt></ruby>る", plain: "みる", r: "miru", zh: "看", group: "verb" },
+    { jp: "<ruby>聞<rt>き</rt></ruby>く", plain: "きく", r: "kiku", zh: "聽／問", group: "verb" },
+    { jp: "<ruby>話<rt>はな</rt></ruby>す", plain: "はなす", r: "hanasu", zh: "說話", group: "verb" },
+    { jp: "<ruby>読<rt>よ</rt></ruby>む", plain: "よむ", r: "yomu", zh: "閱讀", group: "verb" },
+    { jp: "<ruby>買<rt>か</rt></ruby>う", plain: "かう", r: "kau", zh: "買", group: "verb" },
+    { jp: "<ruby>書<rt>か</rt></ruby>く", plain: "かく", r: "kaku", zh: "寫", group: "verb" },
+    { jp: "わかる", plain: "わかる", r: "wakaru", zh: "明白", group: "verb" },
+    { jp: "できる", plain: "できる", r: "dekiru", zh: "能夠", group: "verb" },
+    { jp: "<ruby>勉強<rt>べんきょう</rt></ruby>する", plain: "べんきょうする", r: "benkyou suru", zh: "學習／溫習", group: "verb" },
+    { jp: "<ruby>待<rt>ま</rt></ruby>つ", plain: "まつ", r: "matsu", zh: "等待", group: "verb" },
+    { jp: "<ruby>帰<rt>かえ</rt></ruby>る", plain: "かえる", r: "kaeru", zh: "回家", group: "verb" },
+
+    /* Adjectives */
+    { jp: "<ruby>美味<rt>おい</rt></ruby>しい", plain: "おいしい", r: "oishii", zh: "好吃", group: "adj" },
+    { jp: "<ruby>安<rt>やす</rt></ruby>い", plain: "やすい", r: "yasui", zh: "便宜", group: "adj" },
+    { jp: "<ruby>高<rt>たか</rt></ruby>い", plain: "たかい", r: "takai", zh: "昂貴／高", group: "adj" },
+    { jp: "<ruby>大<rt>おお</rt></ruby>きい", plain: "おおきい", r: "ookii", zh: "大", group: "adj" },
+    { jp: "<ruby>小<rt>ちい</rt></ruby>さい", plain: "ちいさい", r: "chiisai", zh: "小", group: "adj" },
+    { jp: "<ruby>新<rt>あたら</rt></ruby>しい", plain: "あたらしい", r: "atarashii", zh: "新", group: "adj" },
+    { jp: "<ruby>古<rt>ふる</rt></ruby>い", plain: "ふるい", r: "furui", zh: "舊", group: "adj" },
+    { jp: "<ruby>近<rt>ちか</rt></ruby>い", plain: "ちかい", r: "chikai", zh: "近", group: "adj" },
+    { jp: "<ruby>遠<rt>とお</rt></ruby>い", plain: "とおい", r: "tooi", zh: "遠", group: "adj" },
+    { jp: "<ruby>便利<rt>べんり</rt></ruby>", plain: "べんり", r: "benri", zh: "方便", group: "adj" },
+    { jp: "<ruby>静<rt>しず</rt></ruby>か", plain: "しずか", r: "shizuka", zh: "安靜", group: "adj" },
+    { jp: "<ruby>好<rt>す</rt></ruby>き", plain: "すき", r: "suki", zh: "喜歡", group: "adj" },
+    { jp: "<ruby>有名<rt>ゆうめい</rt></ruby>", plain: "ゆうめい", r: "yuumei", zh: "有名", group: "adj" },
+
+    /* Time & Daily Travel */
+    { jp: "<ruby>今日<rt>きょう</rt></ruby>", plain: "きょう", r: "kyou", zh: "今天", group: "daily" },
+    { jp: "<ruby>明日<rt>あした</rt></ruby>", plain: "あした", r: "ashita", zh: "明天", group: "daily" },
+    { jp: "<ruby>昨日<rt>きのう</rt></ruby>", plain: "きのう", r: "kinou", zh: "昨天", group: "daily" },
+    { jp: "<ruby>今<rt>いま</rt></ruby>", plain: "いま", r: "ima", zh: "現在", group: "daily" },
+    { jp: "<ruby>毎日<rt>まいにち</rt></ruby>", plain: "まいにち", r: "mainichi", zh: "每天", group: "daily" },
+    { jp: "<ruby>空港<rt>くうこう</rt></ruby>", plain: "くうこう", r: "kuukou", zh: "機場", group: "daily" },
+    { jp: "<ruby>駅<rt>えき</rt></ruby>", plain: "えき", r: "eki", zh: "車站", group: "daily" },
+    { jp: "<ruby>電車<rt>でんしゃ</rt></ruby>", plain: "でんしゃ", r: "densha", zh: "電車", group: "daily" },
+    { jp: "<ruby>地下鉄<rt>ちかてつ</rt></ruby>", plain: "ちかてつ", r: "chikatetsu", zh: "地下鐵", group: "daily" },
+    { jp: "<ruby>出口<rt>でぐち</rt></ruby>", plain: "でぐち", r: "deguchi", zh: "出口", group: "daily" },
+    { jp: "<ruby>入口<rt>いりぐち</rt></ruby>", plain: "いりぐち", r: "iriguchi", zh: "入口", group: "daily" },
+    { jp: "<ruby>右<rt>みぎ</rt></ruby>", plain: "みぎ", r: "migi", zh: "右", group: "daily" },
+    { jp: "<ruby>左<rt>ひだり</rt></ruby>", plain: "ひだり", r: "hidari", zh: "左", group: "daily" },
+    { jp: "<ruby>切符<rt>きっぷ</rt></ruby>", plain: "きっぷ", r: "kippu", zh: "車票", group: "daily" },
+    { jp: "<ruby>現金<rt>げんきん</rt></ruby>", plain: "げんきん", r: "genkin", zh: "現金", group: "daily" },
+    { jp: "お<ruby>水<rt>みず</rt></ruby>", plain: "おみず", r: "omizu", zh: "水", group: "daily" },
+    { jp: "お<ruby>茶<rt>ちゃ</rt></ruby>", plain: "おちゃ", r: "ocha", zh: "茶", group: "daily" },
+    { jp: "<ruby>天気<rt>てんき</rt></ruby>", plain: "てんき", r: "tenki", zh: "天氣", group: "daily" },
+    { jp: "<ruby>時間<rt>じかん</rt></ruby>", plain: "じかん", r: "jikan", zh: "時間", group: "daily" },
+    { jp: "<ruby>友達<rt>ともだち</rt></ruby>", plain: "ともだち", r: "tomodachi", zh: "朋友", group: "daily" },
+    { jp: "<ruby>家族<rt>かぞく</rt></ruby>", plain: "かぞく", r: "kazoku", zh: "家人", group: "daily" }
+  ];
+
+  const CONFUSABLE_MAP = {
+    "シ": ["ツ", "ン", "ソ"],
+    "ツ": ["シ", "ソ", "ン"],
+    "ン": ["ソ", "シ", "ツ"],
+    "ソ": ["ン", "ツ", "シ"],
+    "わ": ["れ", "ね", "の"],
+    "れ": ["わ", "ね", "ろ"],
+    "ね": ["わ", "れ", "ぬ"],
+    "め": ["ぬ", "の", "あ"],
+    "ぬ": ["め", "ね", "る"],
+    "ク": ["タ", "ケ", "ワ"],
+    "タ": ["ク", "ケ", "ヌ"],
+    "ケ": ["ク", "タ", "テ"],
+    "フ": ["ワ", "ウ", "ラ"],
+    "ワ": ["フ", "ウ", "ク"],
+    "ウ": ["ワ", "フ", "ラ"],
+    "ラ": ["フ", "ヲ", "テ"],
+    "さ": ["き", "ち", "を"],
+    "き": ["さ", "ち", "ま"],
+    "は": ["ほ", "ま", "な"],
+    "ほ": ["は", "ま", "よ"],
+    "る": ["ろ", "ぬ", "そ"],
+    "ろ": ["る", "そ", "て"],
+    "あ": ["お", "め", "ぬ"],
+    "お": ["あ", "す", "む"],
+    "ア": ["マ", "ヤ", "ヲ"],
+    "マ": ["ア", "ム", "ヤ"],
+    "コ": ["ユ", "ヨ", "ロ"],
+    "ユ": ["コ", "ヨ", "エ"],
+    "ヌ": ["ス", "タ", "フ"],
+    "ス": ["ヌ", "フ", "ク"],
+    "ロ": ["コ", "ヨ", "ユ"],
+    "チ": ["テ", "ナ", "ケ"],
+    "テ": ["チ", "ラ", "ケ"],
+    "リ": ["ル", "レ", "ノ"],
+    "ル": ["レ", "リ", "ハ"],
+    "レ": ["ル", "し", "リ"],
+    "し": ["ん", "く", "つ"],
+    "つ": ["く", "う", "て"],
+    "ん": ["え", "そ", "し"],
+    "か": ["が", "や", "た"],
+    "が": ["か", "ざ", "だ"],
+    "ぎ": ["き", "じ", "び"],
+    "ぐ": ["く", "ず", "ぶ"],
+    "げ": ["け", "ぜ", "で"],
+    "ご": ["こ", "ぞ", "ど"],
+    "ざ": ["さ", "が", "だ"],
+    "じ": ["し", "ぢ", "ぎ"],
+    "ず": ["す", "づ", "ぐ"],
+    "ぜ": ["せ", "げ", "で"],
+    "ぞ": ["そ", "ご", "ど"],
+    "だ": ["た", "ざ", "ば"],
+    "ぢ": ["ち", "じ", "び"],
+    "づ": ["つ", "ず", "ぶ"],
+    "で": ["て", "ぜ", "べ"],
+    "ど": ["と", "ぞ", "ぼ"],
+    "ば": ["は", "ぱ", "だ"],
+    "び": ["ひ", "ぴ", "ぎ"],
+    "ぶ": ["ふ", "ぷ", "ぐ"],
+    "べ": ["へ", "ぺ", "で"],
+    "ぼ": ["ほ", "ぽ", "ど"],
+    "ぱ": ["は", "ば", "ま"],
+    "ぴ": ["ひ", "び", "み"],
+    "ぷ": ["ふ", "ぶ", "む"],
+    "ぺ": ["へ", "べ", "め"],
+    "ぽ": ["ほ", "ぼ", "も"],
+    "ガ": ["カ", "ザ", "ダ"],
+    "ギ": ["キ", "ジ", "ビ"],
+    "グ": ["ク", "ズ", "ブ"],
+    "ゲ": ["ケ", "ゼ", "デ"],
+    "ゴ": ["コ", "ゾ", "ド"],
+    "ザ": ["サ", "ガ", "ダ"],
+    "ジ": ["シ", "ヂ", "ゾ"],
+    "ズ": ["ス", "ヅ", "グ"],
+    "ゼ": ["セ", "ゲ", "デ"],
+    "ゾ": ["ソ", "ゴ", "ン"],
+    "ダ": ["タ", "ザ", "バ"],
+    "ヂ": ["チ", "ジ", "ビ"],
+    "ヅ": ["ツ", "ズ", "ブ"],
+    "デ": ["テ", "ゼ", "ベ"],
+    "ド": ["ト", "ゾ", "ボ"],
+    "バ": ["ハ", "パ", "ダ"],
+    "ビ": ["ヒ", "ピ", "ギ"],
+    "ブ": ["フ", "プ", "グ"],
+    "ベ": ["ヘ", "ペ", "デ"],
+    "ボ": ["ホ", "ポ", "ド"],
+    "パ": ["ハ", "バ", "マ"],
+    "ピ": ["ヒ", "ビ", "ミ"],
+    "プ": ["フ", "ブ", "ム"],
+    "ペ": ["ヘ", "ベ", "メ"],
+    "ポ": ["ホ", "ボ", "モ"]
+  };
+
+  /* 5 Units, 33 Lessons — every lesson directly playable / skippable */
+  const UNITS = [
+    {
+      id: "u1",
+      num: 1,
+      title: "平假名基礎",
+      shortTitle: "Unit 1 平假名",
+      desc: "由母音開始逐行掌握 46 個平假名，每關融合選擇、聽力、配對與筆順書寫。",
+      skippable: false,
+      lessons: [
+        { id: "h-a", num: 1, title: "あ行・母音", kind: "hira", chars: ["あ", "い", "う", "え", "お"], review: [] },
+        { id: "h-k", num: 2, title: "か行・清音", kind: "hira", chars: ["か", "き", "く", "け", "こ"], review: ["あ", "い", "う", "え", "お"] },
+        { id: "h-s", num: 3, title: "さ行・擦音", kind: "hira", chars: ["さ", "し", "す", "せ", "そ"], review: ["か", "き", "く", "け", "こ"] },
+        { id: "h-t", num: 4, title: "た行・塞音", kind: "hira", chars: ["た", "ち", "つ", "て", "と"], review: ["さ", "し", "す", "せ", "そ"] },
+        { id: "h-n", num: 5, title: "な行・鼻音", kind: "hira", chars: ["な", "に", "ぬ", "ね", "の"], review: ["た", "ち", "つ", "て", "と"] },
+        { id: "h-h", num: 6, title: "は行・氣音", kind: "hira", chars: ["は", "ひ", "ふ", "へ", "ほ"], review: ["な", "に", "ぬ", "ね", "の"] },
+        { id: "h-m", num: 7, title: "ま行・唇鼻音", kind: "hira", chars: ["ま", "み", "む", "め", "も"], review: ["は", "ひ", "ふ", "へ", "ほ"] },
+        { id: "h-yr", num: 8, title: "や行・ら行", kind: "hira", chars: ["や", "ゆ", "よ", "ら", "り", "る", "れ", "ろ"], review: ["ま", "み", "め"] },
+        { id: "h-w", num: 9, title: "わ行＋總複習", kind: "hira", chars: ["わ", "を", "ん"], review: ["あ", "き", "し", "つ", "ね", "ほ", "め", "る"] }
+      ]
+    },
+    {
+      id: "u2",
+      num: 2,
+      title: "片假名基礎",
+      shortTitle: "Unit 2 片假名",
+      desc: "外來語必備 46 個片假名，特別加入「平假／片假」互轉與筆順書寫。",
+      skippable: true,
+      lessons: [
+        { id: "k-a", num: 1, title: "ア行・母音", kind: "kata", chars: ["ア", "イ", "ウ", "エ", "オ"], review: [] },
+        { id: "k-k", num: 2, title: "カ行・清音", kind: "kata", chars: ["カ", "キ", "ク", "ケ", "コ"], review: ["ア", "イ", "ウ", "エ", "オ"] },
+        { id: "k-s", num: 3, title: "サ行・擦音", kind: "kata", chars: ["サ", "シ", "ス", "セ", "ソ"], review: ["カ", "キ", "ク", "ケ", "コ"] },
+        { id: "k-t", num: 4, title: "タ行・塞音", kind: "kata", chars: ["タ", "チ", "ツ", "テ", "ト"], review: ["サ", "シ", "ス", "セ", "ソ"] },
+        { id: "k-n", num: 5, title: "ナ行・鼻音", kind: "kata", chars: ["ナ", "ニ", "ヌ", "ネ", "ノ"], review: ["タ", "チ", "ツ", "テ", "ト"] },
+        { id: "k-h", num: 6, title: "ハ行・氣音", kind: "kata", chars: ["ハ", "ヒ", "フ", "ヘ", "ホ"], review: ["ナ", "ニ", "ヌ", "ネ", "ノ"] },
+        { id: "k-m", num: 7, title: "マ行・唇鼻音", kind: "kata", chars: ["マ", "ミ", "ム", "メ", "モ"], review: ["ハ", "ヒ", "フ", "ヘ", "ホ"] },
+        { id: "k-yr", num: 8, title: "ヤ行・ラ行", kind: "kata", chars: ["ヤ", "ユ", "ヨ", "ラ", "リ", "ル", "レ", "ロ"], review: ["マ", "ミ", "メ"] },
+        { id: "k-w", num: 9, title: "ワ行＋總複習", kind: "kata", chars: ["ワ", "ヲ", "ン"], review: ["ア", "ク", "シ", "ツ", "ソ", "ン", "フ", "ラ"] }
+      ]
+    },
+    {
+      id: "u3",
+      num: 3,
+      title: "易混淆字特訓",
+      shortTitle: "Unit 3 易混淆",
+      desc: "集中攻克最容易撈亂嘅形似字組，透過干擾項辨別與逐筆書寫徹底分清。",
+      skippable: true,
+      lessons: [
+        { id: "c-snt", num: 1, title: "シ・ン・ツ・ソ", kind: "confuse", chars: ["シ", "ン", "ツ", "ソ"], review: ["し", "ん", "つ", "そ"] },
+        { id: "c-hira", num: 2, title: "わ・れ・ね・め・ぬ", kind: "confuse", chars: ["わ", "れ", "ね", "め", "ぬ"], review: ["る", "ろ"] },
+        { id: "c-kata", num: 3, title: "ク・タ・ケ・フ・ワ・ウ・ラ", kind: "confuse", chars: ["ク", "タ", "ケ", "フ", "ワ", "ウ", "ラ"], review: ["ア", "マ"] },
+        { id: "c-mix", num: 4, title: "綜合形似字總檢定", kind: "confuse", chars: ["シ", "ツ", "ン", "ソ", "わ", "れ", "ぬ", "め", "ク", "タ", "ワ", "ウ"], review: [] }
+      ]
+    },
+    {
+      id: "u4",
+      num: 4,
+      title: "濁音・半濁音・拗音",
+      shortTitle: "Unit 4 濁音・拗音",
+      desc: "已有五十音基礎？可直接跳來此單元，掌握濁點、半濁圈與拼合拗音。",
+      skippable: true,
+      lessons: [
+        { id: "d-gz", num: 1, title: "が・ざ行（平・片）", kind: "dakuten", groups: ["ga", "za"] },
+        { id: "d-db", num: 2, title: "だ・ば行（平・片）", kind: "dakuten", groups: ["da", "ba"] },
+        { id: "d-pa", num: 3, title: "ぱ行與濁音總複習", kind: "dakuten", groups: ["pa"], reviewGroups: ["ga", "za", "da", "ba"] },
+        { id: "y-1", num: 4, title: "拗音入門（きゃ・しゃ・ちゃ）", kind: "youon", indices: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
+        { id: "y-2", num: 5, title: "拗音進階與濁拗音", kind: "youon", indices: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] }
+      ]
+    },
+    {
+      id: "u5",
+      num: 5,
+      title: "外來語與 N5 核心單字",
+      shortTitle: "Unit 5 外來語・N5",
+      desc: "將假名轉化為實戰閱讀力，熟記旅行常見外來語與高頻 N5 動詞、形容詞、日常詞。",
+      skippable: true,
+      lessons: [
+        { id: "l-food", num: 1, title: "飲食外來語", kind: "loanword", group: "food" },
+        { id: "l-travel", num: 2, title: "住宿交通外來語", kind: "loanword", group: "travel" },
+        { id: "l-daily", num: 3, title: "購物日常外來語", kind: "loanword", group: "daily" },
+        { id: "w-verb", num: 4, title: "N5 核心動詞", kind: "n5", group: "verb" },
+        { id: "w-adj", num: 5, title: "N5 常用形容詞", kind: "n5", group: "adj" },
+        { id: "w-daily", num: 6, title: "N5 時間與日常交通", kind: "n5", group: "daily" }
+      ]
+    }
+  ];
+
+  global.JP_GAME_DATA = {
+    KANA_46: KANA_46,
+    DAKUTEN_ITEMS: DAKUTEN_ITEMS,
+    YOUON_ITEMS: YOUON_ITEMS,
+    LOANWORDS: LOANWORDS,
+    N5_WORDS: N5_WORDS,
+    CONFUSABLE_MAP: CONFUSABLE_MAP,
+    UNITS: UNITS
+  };
+})(window);

@@ -740,6 +740,58 @@
     }
     .offline-pdf-actions .btn { text-decoration: none; }
 
+    /* Help icon button & guide modal */
+    .help-icon-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .help-icon-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .help-modal-box {
+      max-width: 520px;
+      max-height: 84vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .help-section {
+      margin: 12px 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .help-section:first-of-type { border-top: none; padding-top: 4px; }
+    .help-section h4 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .help-list li { margin-bottom: 4px; }
+    .help-list strong { color: var(--ink); }
+
     @media (max-width: 600px) {
       .header-inner { padding: 10px 12px; }
       .main-wrap { padding: 14px 12px 56px; }
@@ -766,6 +818,7 @@
         <button type="button" class="pill-btn active" id="btn-romaji">羅馬拼音：開</button>
         <button type="button" class="pill-btn" id="btn-speed">語速：正常</button>
         <button type="button" class="pill-btn" id="btn-reset">重置進度</button>
+        <button type="button" class="help-icon-btn" id="btn-help" aria-label="使用說明" title="使用說明">?</button>
       </div>
     </div>
     <div class="progress-strip">
@@ -935,6 +988,48 @@
       <div class="modal-actions">
         <button type="button" class="btn" id="offline-refresh-btn">重新檢查／更新緩存</button>
         <button type="button" class="btn btn-primary" id="offline-modal-close">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-box help-modal-box">
+      <h3 id="help-title">使用說明 — 日語基礎離線溫習室</h3>
+      <p style="margin-bottom:8px;">呢度係一套 100% 本地離線嘅日語打底工具，建議配合「<strong>闖關練習室</strong>」一齊用，先查閱、再透過寫・選・配對強化記憶。</p>
+
+      <div class="help-section">
+        <h4>1. 六大溫習分頁</h4>
+        <ul class="help-list">
+          <li><strong>五十音（平・片）：</strong>點擊任何字格即可聽發音，並顯示對應平／片假名與字源記憶法；亦可切換「易混淆字辨別」及 20 個「常見外來語」。</li>
+          <li><strong>濁音・長音・發音：</strong>拆解濁音、半濁音、長音、促音（小っ）、拗音，以及廣東話母語者必學嘅發音與音讀／訓讀重點。</li>
+          <li><strong>N5→N4 文法句型：</strong>整理 14 大句型、10 大核心助詞、動詞分類活用及形容詞規則，全部漢字附有平假名標音。</li>
+          <li><strong>日本旅行日常會話：</strong>支援關鍵字搜尋、「漢字＋平假名／純平假名」切換，並可逐句標記「已掌握」。</li>
+          <li><strong>N5 常用單字卡：</strong>點擊字卡翻面睇中文解釋與例句，可按分類溫習並紀錄進度。</li>
+          <li><strong>互動測驗：</strong>提供平假名、平片轉換、易混淆字、發音規則及 N5 文法測驗，每題附即時解析。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h4>2. 頂部工具列</h4>
+        <ul class="help-list">
+          <li><strong>闖關練習室：</strong>跳轉去遊戲模式（筆順手寫、選擇、聽音、配對及 60 秒限時挑戰）。</li>
+          <li><strong>溫習指南 PDF：</strong>直接開啟或下載隨附嘅 1.9 MB 溫習指南 PDF（同樣已離線緩存）。</li>
+          <li><strong>羅馬拼音 / 語速：</strong>隨時開關拼音提示，或切換為慢速朗讀（0.65x）。</li>
+          <li><strong>離線／安裝：</strong>查看主網頁與 PDF 緩存狀態，或手動重新更新離線檔案。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h4>3. 離線自動下載與 iOS 貼士</h4>
+        <ul class="help-list">
+          <li><strong>自動緩存：</strong>第一次連網開網頁後會自動喺背景下載全部內容與 PDF，見到頂部顯示「<strong>已自動離線下載 ✓</strong>」即代表斷網都用得。</li>
+          <li><strong>iOS Safari 用戶：</strong>建議按底部「分享」→「<strong>加入主畫面</strong>」，可全螢幕離線打開，並避免 Safari 7 日唔開自動清緩存。</li>
+          <li><strong>進度保存：</strong>所有學習紀錄只儲存喺你部裝置嘅瀏覽器內（無須登入、唔會上傳）。若語音無聲，代表裝置未下載日文離線語音包，可先參考羅馬拼音。</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button type="button" class="btn btn-primary" id="help-modal-close">明白，開始溫習</button>
       </div>
     </div>
   </div>
@@ -2184,6 +2279,22 @@
           }
         }, 12000);
       }
+
+      const helpModal = document.getElementById("help-modal");
+      document.getElementById("btn-help").addEventListener("click", function () {
+        helpModal.classList.add("open");
+      });
+      document.getElementById("help-modal-close").addEventListener("click", function () {
+        helpModal.classList.remove("open");
+      });
+      helpModal.addEventListener("click", function (e) {
+        if (e.target === helpModal) helpModal.classList.remove("open");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && helpModal.classList.contains("open")) {
+          helpModal.classList.remove("open");
+        }
+      });
 
       loadState();
       updateProgress();

@@ -1100,6 +1100,64 @@
     }
     .toast.show { opacity: 0.94; transform: translateX(-50%) translateY(0); }
 
+    /* Help icon button & guide modal */
+    .help-icon-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .help-icon-btn:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .help-modal-box {
+      max-width: 520px;
+      max-height: 84vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .help-modal-box h3 {
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .help-section {
+      margin: 12px 0;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .help-section:first-of-type { border-top: none; padding-top: 4px; }
+    .help-section h4 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--primary);
+    }
+    .help-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .help-list li { margin-bottom: 4px; }
+    .help-list strong { color: var(--ink); }
+
     @media (max-width: 600px) {
       .special-row { grid-template-columns: 1fr; }
       .lesson-grid { grid-template-columns: 1fr; }
@@ -1119,7 +1177,7 @@
             <img class="ui-icon" src="./assets/icons/brush-fude.svg" alt="">
             <span>日語闖關練習室</span>
           </div>
-          <div class="brand-sub">寫・選・配對・離線筆順特訓（試驗分支）</div>
+          <div class="brand-sub">寫・選・配對・離線筆順特訓</div>
         </div>
         <div class="header-stats">
           <a class="pill-btn" href="./index.html">← 返回溫習室</a>
@@ -1136,6 +1194,7 @@
             <span id="life-mode-label">輕鬆無限心</span>
           </button>
           <button type="button" class="pill-btn" id="btn-mute">音效：開</button>
+          <button type="button" class="help-icon-btn" id="btn-help" aria-label="使用說明" title="使用說明">?</button>
         </div>
       </div>
     </header>
@@ -1259,6 +1318,56 @@
         <button type="button" class="btn btn-primary" id="btn-hearts-switch-relaxed">切換輕鬆模式繼續（無限心）</button>
         <button type="button" class="btn" id="btn-hearts-restart">重新開始本關</button>
         <button type="button" class="btn btn-ghost" id="btn-hearts-exit">返回關卡地圖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HELP GUIDE MODAL ==================== -->
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-box help-modal-box">
+      <h3 id="help-title">
+        <img class="ui-icon" src="./assets/icons/brush-fude.svg" alt="">
+        <span>使用說明 — 日語闖關練習室</span>
+      </h3>
+      <p style="margin-bottom:8px;">呢度將學習拆成 <strong>5 大單元、33 個小關</strong>，全部資源同 142 個假名筆順資料都已經離線內建。</p>
+
+      <div class="help-section">
+        <h4>1. 自由跳關與學習節奏</h4>
+        <ul class="help-list">
+          <li><strong>隨時跳單元：</strong>唔一定要由第一關順序過。已有基礎可以直接按「跳至：」快速跳去 <strong>Unit 4 濁音・拗音</strong> 或 <strong>Unit 5 外來語・N5</strong>。</li>
+          <li><strong>先學先寫，再練習：</strong>平假、片假、易混淆字與濁音關卡會先展示新字讀音與字源，畀你跟住寫一次（唔扣心心），然後先進入選擇、聽力同配對題。</li>
+          <li><strong>錯題自動重考：</strong>正式練習題答錯會自動排到本關尾段重考，直至真正記熟。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h4>2. 筆順手寫小提示</h4>
+        <ul class="help-list">
+          <li><strong>紅色數字起點與箭嘴：</strong>「描紅模式」會標示下一畫落筆位置同方向；熟咗可以切去「<strong>默寫模式</strong>」自我測試。</li>
+          <li><strong>即時協助：</strong>可隨時按「<strong>筆順示範</strong>」重播動畫，或者「<strong>重寫</strong>」。寫錯 1 次會自動高亮正確筆順，試滿 3 次會自動協助完成以免卡關。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h4>3. 自動跳頁、回顧與特別模式</h4>
+        <ul class="help-list">
+          <li><strong>自動跳去下一題：</strong>完成每題後底部會顯示倒數細線並自動換頁；想睇耐啲可以按「<strong>留喺呢頁</strong>」暫停，亦可以隨時按頂部「<strong>上一題</strong>」退返去重溫或重寫（唔會重複計分或扣心）。</li>
+          <li><strong>生命值模式：</strong>預設為「<strong>輕鬆無限心</strong>」，撳右上角可切換成「<strong>挑戰 5 心</strong>」增加刺激感。</li>
+          <li><strong>限時配對挑戰（60 秒）：</strong>消走嘅牌會淡出，清走兩對（或停頓約 1.1 秒）就會洗牌補新字，訓練瞬間認讀。</li>
+          <li><strong>弱項急救：</strong>系統會記低成日錯嘅假名同單字，可以一鍵集中加強。</li>
+        </ul>
+      </div>
+
+      <div class="help-section">
+        <h4>4. 進度與離線使用</h4>
+        <ul class="help-list">
+          <li><strong>100% 本地離線：</strong>本頁音效採用瀏覽器即時合成，並連同筆順資料由 Service Worker 自動緩存；所有 XP、連續日數與熟練度只保存於你部裝置。</li>
+          <li>想查完整文法表、旅行會話或下載 PDF，按右上角「<strong>← 返回溫習室</strong>」即可。</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button type="button" class="btn btn-primary" id="help-modal-close">明白，開始闖關</button>
       </div>
     </div>
   </div>
@@ -3326,6 +3435,22 @@
       document.getElementById("btn-hearts-exit").addEventListener("click", function () {
         heartsModal.classList.remove("open");
         showView("map");
+      });
+
+      const helpModal = document.getElementById("help-modal");
+      document.getElementById("btn-help").addEventListener("click", function () {
+        helpModal.classList.add("open");
+      });
+      document.getElementById("help-modal-close").addEventListener("click", function () {
+        helpModal.classList.remove("open");
+      });
+      helpModal.addEventListener("click", function (e) {
+        if (e.target === helpModal) helpModal.classList.remove("open");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && helpModal.classList.contains("open")) {
+          helpModal.classList.remove("open");
+        }
       });
 
       /* Service Worker offline caching */

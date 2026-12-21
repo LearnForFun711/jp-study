@@ -1,4 +1,4 @@
-const CACHE_VERSION = "jp-study-v4";
+const CACHE_VERSION = "jp-study-v5";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

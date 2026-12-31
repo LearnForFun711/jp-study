@@ -1,4 +1,4 @@
-const CACHE_VERSION = "jp-study-v7";
+const CACHE_VERSION = "jp-study-v8";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -13,9 +13,12 @@ const PRECACHE_ASSETS = [
   "./data/game-curriculum.js",
   "./audio/jp-player.js",
   "./audio/manifest.json",
-  "./audio/kana.mp3",
-  "./audio/words.mp3",
-  "./audio/phrases.mp3",
+  "./audio/yamato-kana.mp3",
+  "./audio/yamato-words.mp3",
+  "./audio/yamato-phrases.mp3",
+  "./audio/mio-kana.mp3",
+  "./audio/mio-words.mp3",
+  "./audio/mio-phrases.mp3",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",

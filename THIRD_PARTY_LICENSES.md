@@ -29,7 +29,7 @@ This project bundles the following open-source software and character stroke-ord
 
 ## Chibi TTS (`chibi-tts`, `chibi-yomi`, `chibi-runtime`)
 
-- **Files:** `audio/kana.mp3`, `audio/words.mp3`, `audio/phrases.mp3`, `audio/manifest.json` (pre-generated locally using `chibi-runtime` `chibi-tts:int8`, voice `"mio"`)
+- **Files:** `audio/yamato-{kana,words,phrases}.mp3`, `audio/mio-{kana,words,phrases}.mp3`, `audio/manifest.json` (pre-generated locally using `chibi-runtime` `chibi-tts:int8`, default voice `"yamato"` male + alternate voice `"mio"` female)
 - **Sources:**
   - https://github.com/simulacra-inc/chibi-tts
   - https://github.com/simulacra-inc/chibi-runtime

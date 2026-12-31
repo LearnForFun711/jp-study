@@ -1265,6 +1265,8 @@
             <img class="ui-icon ui-icon-sm" id="life-mode-icon" src="./assets/icons/heart-infinity.svg" alt="">
             <span id="life-mode-label">輕鬆無限心</span>
           </button>
+          <button type="button" class="pill-btn" id="btn-voice">聲線：男聲</button>
+          <button type="button" class="pill-btn" id="btn-speed">語速：正常</button>
           <button type="button" class="pill-btn" id="btn-mute">音效：開</button>
           <button type="button" class="help-icon-btn" id="btn-help" aria-label="使用說明" title="使用說明">?</button>
         </div>
@@ -1404,14 +1406,14 @@
         <img class="ui-icon" src="./assets/icons/brush-fude.svg" alt="">
         <span>使用說明 — 日語闖關練習室</span>
       </h3>
-      <p style="margin-bottom:8px;">呢度將學習拆成 <strong>5 大單元、39 個小關</strong>，每關假名 3–5 字並分 <strong>3 階段掌握</strong>；全部資源、142 個假名筆順與 318 段 <strong>chibi-tts</strong> 離線語音都已內建。</p>
+      <p style="margin-bottom:8px;">呢度將學習拆成 <strong>5 大單元、39 個小關</strong>，每關假名 3–5 字並分 <strong>3 階段掌握</strong>；全部資源、142 個假名筆順與 <strong>chibi-tts</strong> 雙聲線（男聲 Yamato／女聲 Mio）離線語音都已內建。</p>
 
       <div class="help-section">
         <h4>1. 自由跳關與 3 階段學習法</h4>
         <ul class="help-list">
           <li><strong>隨時跳單元：</strong>唔一定要由第一關順序過。已有基礎可以直接按「跳至：」快速跳去 <strong>Unit 4 濁音・拗音</strong> 或 <strong>Unit 5 外來語・N5</strong>。</li>
-          <li><strong>階段 1（認音字＋留尾筆）：</strong>先聽語音睇字源跟住描紅，<strong>最後一畫會自動隱藏底字</strong>讓你默寫（1 畫字則描紅後即場再默寫 1 次），再考選擇、聽音同配對。</li>
-          <li><strong>階段 2（平片對應＋第 2 次寫）：</strong>考齊平／片假名互轉與配對，再睇對照字完成第 2 次書寫。</li>
+          <li><strong>階段 1（認音字＋完整描紅）：</strong>先聽語音睇字源，由第 1 畫到最後一畫完整跟住描紅寫一次（唔扣心心），再考選擇、聽音同配對。</li>
+          <li><strong>階段 2（平片對應＋留尾筆默寫）：</strong>考齊平／片假名互轉與配對，再睇對照字寫第 2 次——<strong>最後一畫會自動隱藏底字與起點箭嘴</strong>讓你默寫（1 畫字則先描紅 1 次再即場默寫 1 次）。</li>
           <li><strong>階段 3（從零純默寫＋綜合檢定）：</strong>無底字無箭嘴默寫全關假名，最後綜合配對。</li>
           <li><strong>錯題自動重考：</strong>正式練習題答錯會自動排到本關尾段重考，直至真正記熟。</li>
         </ul>
@@ -1679,7 +1681,7 @@
         const clean = String(text || "").replace(/<[^>]+>/g, "").trim();
         if (!clean) return;
         if (window.JP_AUDIO && window.JP_AUDIO.speak) {
-          window.JP_AUDIO.speak(clean, { rate: 1.0 });
+          window.JP_AUDIO.speak(clean);
           return;
         }
         if (!("speechSynthesis" in window)) {
@@ -1839,14 +1841,14 @@
         if (!info || !kanaStrokes || !kanaStrokes[ch]) return null;
         const o = opts || {};
         const writeMode = o.writeMode || "blind";
-        const isLearn = writeMode === "learn-last-blind";
+        const isLearn = writeMode === "learn-full";
         let promptTitle = info.script === "hira" ? "寫出呢個平假名：" : "寫出呢個片假名：";
-        if (writeMode === "learn-last-blind") {
-          promptTitle = info.script === "hira" ? "聽讀音跟住寫（最後一筆默寫）：" : "聽讀音跟住寫（最後一筆默寫）：";
-        } else if (writeMode === "pair-write") {
+        if (writeMode === "learn-full") {
+          promptTitle = info.script === "hira" ? "聽讀音，完整跟住描紅寫一次：" : "聽讀音，完整跟住描紅寫一次：";
+        } else if (writeMode === "pair-last-blind") {
           promptTitle = info.script === "hira"
-            ? "睇片假名「" + info.pair + "」，寫出對應平假名："
-            : "睇平假名「" + info.pair + "」，寫出對應片假名：";
+            ? "睇片假名「" + info.pair + "」，寫出對應平假名（最後一畫默寫）："
+            : "睇平假名「" + info.pair + "」，寫出對應片假名（最後一畫默寫）：";
         } else if (writeMode === "blind") {
           promptTitle = info.script === "hira" ? "憑記憶從零默寫平假名：" : "憑記憶從零默寫片假名：";
         }
@@ -1867,7 +1869,7 @@
 
       function makeLearnWriteExercise(ch, orderIdx, totalNew) {
         return makeWriteExercise(ch, {
-          writeMode: "learn-last-blind",
+          writeMode: "learn-full",
           badge: "階段 1・先學先寫（" + (orderIdx + 1) + "/" + totalNew + "）"
         });
       }
@@ -1903,11 +1905,11 @@
           const writableChars = chars.filter(function (c) { return kanaStrokes && kanaStrokes[c]; });
 
           if (stage === 1) {
-            // Stage 1: Audio + Learn + Trace with LAST-STROKE BLIND recall for EVERY char
+            // Stage 1: Audio + Learn + FULL guided tracing for EVERY char (no hidden last stroke)
             writableChars.forEach(function (ch, idx) {
               const wx = makeWriteExercise(ch, {
-                writeMode: "learn-last-blind",
-                badge: "階段 1・認音寫字（" + (idx + 1) + "/" + writableChars.length + "）"
+                writeMode: "learn-full",
+                badge: "階段 1・認音描紅（" + (idx + 1) + "/" + writableChars.length + "）"
               });
               if (wx) exercises.push(wx);
             });
@@ -1949,11 +1951,11 @@
                 "配對每個假名嘅平／片假名："
               ));
             }
-            // 2nd writing pass (prompted by opposite script, faint outline without start-dot arrows)
+            // 2nd writing pass (prompted by opposite script, guided strokes 1..N-1 then LAST-STROKE BLIND recall)
             shuffle(writableChars).forEach(function (ch, idx) {
               const wx = makeWriteExercise(ch, {
-                writeMode: "pair-write",
-                badge: "階段 2・對應書寫（" + (idx + 1) + "/" + writableChars.length + "）"
+                writeMode: "pair-last-blind",
+                badge: "階段 2・留尾筆書寫（" + (idx + 1) + "/" + writableChars.length + "）"
               });
               if (wx) exercises.push(wx);
             });
@@ -2287,6 +2289,19 @@
         document.getElementById("stat-xp").textContent = (progress.xp || 0) + " XP";
         document.getElementById("btn-mute").textContent = progress.muted ? "音效：關" : "音效：開";
         document.getElementById("btn-mute").classList.toggle("active", !progress.muted);
+
+        const curVoice = window.JP_AUDIO ? window.JP_AUDIO.getVoice() : "yamato";
+        const isSlow = window.JP_AUDIO ? window.JP_AUDIO.isSlow() : false;
+        const vBtn = document.getElementById("btn-voice");
+        const sBtn = document.getElementById("btn-speed");
+        if (vBtn) {
+          vBtn.textContent = curVoice === "mio" ? "聲線：女聲" : "聲線：男聲";
+          vBtn.classList.toggle("active", curVoice === "mio");
+        }
+        if (sBtn) {
+          sBtn.textContent = isSlow ? "語速：慢速" : "語速：正常";
+          sBtn.classList.toggle("active", isSlow);
+        }
 
         const isHearts = progress.lifeMode === "hearts";
         document.getElementById("life-mode-icon").src = isHearts ? "./assets/icons/heart-full.svg" : "./assets/icons/heart-infinity.svg";
@@ -2905,20 +2920,20 @@
         const strokeInfo = kanaStrokes && kanaStrokes[ex.char];
         const totalStrokes = strokeInfo && strokeInfo.strokes ? strokeInfo.strokes.length : 0;
         const PAD = 16;
-        const writeMode = ex.writeMode || (ex.isLearn ? "learn-last-blind" : "blind");
-        const isLastBlind = writeMode === "learn-last-blind";
-        const isPairWrite = writeMode === "pair-write";
+        const writeMode = ex.writeMode || (ex.isLearn ? "learn-full" : "blind");
+        const isLearnFull = writeMode === "learn-full";
+        const isPairLastBlind = writeMode === "pair-last-blind";
         const isFullBlind = writeMode === "blind";
 
         let showOutline = !isFullBlind;
-        let showGuideArrows = isLastBlind;
-        let showHook = Boolean(isLastBlind || isReviewingDone);
+        let showGuideArrows = !isFullBlind;
+        let showHook = Boolean(isLearnFull || isReviewingDone);
         let oneStrokeRecallPass = false;
         let writer = null;
         let currentSize = 244;
         let currentStrokeIdx = 0;
 
-        const headerCardHtml = isLastBlind
+        const headerCardHtml = isLearnFull
           ? '<div class="learn-header-card">' +
             '<div class="learn-big-glyph">' + escHtml(ex.char) + '</div>' +
             '<div class="learn-meta">' +
@@ -2927,12 +2942,12 @@
             '<span class="learn-pair">對應：' + escHtml(ex.pair) + '</span>' +
             '</div>' +
             '<div class="learn-hook">' + escHtml(ex.hook || "") + '</div>' +
-            '<span class="stage-note-pill">' + (totalStrokes <= 1 ? '寫 1 次描紅後，再憑記憶默寫 1 次' : '最後第 ' + totalStrokes + ' 畫會隱藏底字讓你默寫') + '</span>' +
+            '<span class="stage-note-pill">先聽讀音，由第 1 畫到最後一畫完整描紅</span>' +
             '</div>' +
             '<button type="button" class="btn" id="btn-learn-audio" style="padding:8px 10px;" aria-label="聽發音">' +
             '<img class="ui-icon" src="./assets/icons/audio-wave.svg" alt=""></button>' +
             '</div>'
-          : (isPairWrite
+          : (isPairLastBlind
             ? '<div class="learn-header-card">' +
               '<div class="learn-big-glyph">' + escHtml(ex.pair) + '</div>' +
               '<div class="learn-meta">' +
@@ -2941,6 +2956,7 @@
               '<span class="learn-pair">寫出對應假名</span>' +
               '</div>' +
               '<div class="learn-hook">先睇對照字「' + escHtml(ex.pair) + '」，再寫第 2 次加深記憶。</div>' +
+              '<span class="stage-note-pill">' + (totalStrokes <= 1 ? '寫 1 次描紅後，再憑記憶默寫 1 次' : '最後第 ' + totalStrokes + ' 畫會隱藏底字讓你默寫') + '</span>' +
               '</div>' +
               '<button type="button" class="btn" id="btn-learn-audio" style="padding:8px 10px;" aria-label="聽發音">' +
               '<img class="ui-icon" src="./assets/icons/audio-wave.svg" alt=""></button>' +
@@ -2957,10 +2973,10 @@
           '<button type="button" class="pill-btn ' + (showOutline ? "active" : "") + '" id="btn-w-trace">描紅模式</button>' +
           '<button type="button" class="pill-btn ' + (!showOutline ? "active" : "") + '" id="btn-w-blind">默寫模式</button>' +
           (isFullBlind ? '<button type="button" class="pill-btn" id="btn-w-peek">偷睇提示</button>' : '') +
-          ((isLastBlind || isPairWrite) ? '' : '<button type="button" class="pill-btn" id="btn-w-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">讀音</button>') +
-          (isLastBlind ? '' : '<button type="button" class="pill-btn" id="btn-w-hook">字源提示</button>') +
+          ((isLearnFull || isPairLastBlind) ? '' : '<button type="button" class="pill-btn" id="btn-w-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">讀音</button>') +
+          (isLearnFull ? '' : '<button type="button" class="pill-btn" id="btn-w-hook">字源提示</button>') +
           '</div>' +
-          (isLastBlind ? '' : '<div class="hook-box" id="w-hook-box" ' + (showHook ? '' : 'hidden') + '>' + escHtml(ex.hook || ("對應假名：" + ex.pair)) + '</div>') +
+          (isLearnFull ? '' : '<div class="hook-box" id="w-hook-box" ' + (showHook ? '' : 'hidden') + '>' + escHtml(ex.hook || ("對應假名：" + ex.pair)) + '</div>') +
           '<div class="write-pad-frame"><div class="hanzi-stage" id="hanzi-stage"><div id="hanzi-mount"></div><svg id="stroke-guide-overlay" aria-hidden="true"></svg></div></div>' +
           '<div class="write-status" id="write-status">準備畫布中…</div>' +
           '<div class="write-toolbar">' +
@@ -3061,8 +3077,8 @@
               if (token !== activeRenderToken || (session.answered && !isReviewingDone)) return;
               playTone(620 + sd.strokeNum * 55, 0, 0.1, "triangle", 0.05);
               currentStrokeIdx = sd.strokeNum + 1;
-              if (isLastBlind && !oneStrokeRecallPass && totalStrokes >= 2 && currentStrokeIdx === totalStrokes - 1) {
-                // Hide outline and start-dot for the FINAL stroke so user recalls it!
+              if (isPairLastBlind && !oneStrokeRecallPass && totalStrokes >= 2 && currentStrokeIdx === totalStrokes - 1) {
+                // Hide outline and start-dot for the FINAL stroke in Stage 2!
                 if (writer) writer.hideOutline();
                 guideSvg.innerHTML = "";
                 statusEl.className = "write-status";
@@ -3079,8 +3095,8 @@
             },
             onComplete: function (summary) {
               if (token !== activeRenderToken) return;
-              // For 1-stroke kana in Stage 1, run an immediate blind recall pass on the same pad
-              if (isLastBlind && totalStrokes === 1 && !oneStrokeRecallPass && !isReviewingDone) {
+              // For 1-stroke kana in Stage 2, run an immediate blind recall pass on the same pad
+              if (isPairLastBlind && totalStrokes === 1 && !oneStrokeRecallPass && !isReviewingDone) {
                 oneStrokeRecallPass = true;
                 showOutline = false;
                 showGuideArrows = false;
@@ -3109,14 +3125,14 @@
                 return;
               }
               if (session.answered) return;
-              const ok = isLastBlind ? true : (summary.totalMistakes <= 4);
+              const ok = isLearnFull ? true : (summary.totalMistakes <= 4);
               statusEl.className = "write-status ok";
               statusEl.textContent = "完成「" + ex.char + "」（失誤 " + summary.totalMistakes + " 次）";
               handleOutcome(
                 ok,
                 ex.itemKey,
-                (!isLastBlind && summary.totalMistakes >= 5) ? ex : null,
-                isLastBlind ? "學識咗「" + ex.char + "（" + ex.romaji + "）」" : (ok ? "書寫完成：「" + ex.char + "」" : "寫完喇，建議最後再練一次「" + ex.char + "」"),
+                (!isLearnFull && summary.totalMistakes >= 5) ? ex : null,
+                isLearnFull ? "學識咗「" + ex.char + "（" + ex.romaji + "）」" : (ok ? "書寫完成：「" + ex.char + "」" : "寫完喇，建議最後再練一次「" + ex.char + "」"),
                 ex.char + "（" + ex.romaji + "）｜對應 " + ex.pair + (ex.hook ? "｜" + ex.hook : ""),
                 ex.say
               );
@@ -3130,7 +3146,7 @@
           currentStrokeIdx = 0;
           oneStrokeRecallPass = false;
           showOutline = !isFullBlind;
-          showGuideArrows = isLastBlind;
+          showGuideArrows = !isFullBlind;
           btnTrace.classList.toggle("active", showOutline);
           btnBlind.classList.toggle("active", !showOutline);
           const padFrame = stage.parentElement;
@@ -3168,12 +3184,12 @@
             }
           });
           statusEl.className = "write-status";
-          if (isLastBlind) {
+          if (isLearnFull) {
+            statusEl.textContent = "完整描紅：由第 1 畫寫到第 " + totalStrokes + " 畫（可按「筆順示範」）";
+          } else if (isPairLastBlind) {
             statusEl.textContent = totalStrokes <= 1
               ? "跟住寫 1 次後會再默寫 1 次（共 1 畫）"
               : "跟住紅色數字起點寫（最後第 " + totalStrokes + " 畫留空默寫）";
-          } else if (isPairWrite) {
-            statusEl.textContent = "跟住淺灰底字寫第 2 次（共 " + totalStrokes + " 畫）";
           } else {
             statusEl.textContent = "從零開始默寫（共 " + totalStrokes + " 畫，可按「偷睇提示」）";
           }
@@ -3692,6 +3708,22 @@
         saveProgress();
         renderMap();
         showToast(progress.lifeMode === "hearts" ? "已切換為挑戰模式（5 粒心）" : "已切換為輕鬆模式（無限心）");
+      });
+
+      document.getElementById("btn-voice").addEventListener("click", function () {
+        const cur = window.JP_AUDIO ? window.JP_AUDIO.getVoice() : "yamato";
+        const next = cur === "yamato" ? "mio" : "yamato";
+        if (window.JP_AUDIO) window.JP_AUDIO.setVoice(next);
+        renderMap();
+        speakJP("あ");
+        showToast(next === "mio" ? "已切換為女聲 (Mio)" : "已切換為男聲 (Yamato)");
+      });
+
+      document.getElementById("btn-speed").addEventListener("click", function () {
+        const nextSlow = !(window.JP_AUDIO && window.JP_AUDIO.isSlow());
+        if (window.JP_AUDIO) window.JP_AUDIO.setSlow(nextSlow);
+        renderMap();
+        showToast(nextSlow ? "已切換為慢速朗讀（0.72x）" : "已切換為正常語速");
       });
 
       document.getElementById("btn-mute").addEventListener("click", function () {

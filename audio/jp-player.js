@@ -1,14 +1,41 @@
-/* Local offline neural Japanese audio player (chibi-tts MP3 sprites + speechSynthesis fallback) */
+/* Local offline neural Japanese audio player (dual-voice chibi-tts MP3 sprites + speechSynthesis fallback) */
 (function (global) {
   "use strict";
 
   const MANIFEST_URL = "./audio/manifest.json";
+  const PREFS_KEY = "jp_audio_prefs_v1";
   let manifest = null;
   let manifestPromise = null;
   let audioCtx = null;
   const packBuffers = {};
   const packPromises = {};
   let currentSource = null;
+
+  let prefs = loadPrefs();
+
+  function loadPrefs() {
+    try {
+      const raw = global.localStorage && global.localStorage.getItem(PREFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return {
+            voice: parsed.voice === "mio" ? "mio" : "yamato",
+            slow: Boolean(parsed.slow)
+          };
+        }
+      }
+    } catch (e) {}
+    return { voice: "yamato", slow: false };
+  }
+
+  function savePrefs() {
+    try {
+      if (global.localStorage) {
+        global.localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      }
+    } catch (e) {}
+  }
 
   function kataToHira(str) {
     return String(str || "").replace(/[\u30a1-\u30f6]/g, function (ch) {
@@ -55,13 +82,27 @@
     return manifestPromise;
   }
 
-  function loadPack(packKey) {
-    if (packBuffers[packKey]) return Promise.resolve(packBuffers[packKey]);
-    if (packPromises[packKey]) return packPromises[packKey];
+  function resolveVoiceEntry(mf, voiceId) {
+    if (!mf) return null;
+    if (mf.voices && mf.voices[voiceId]) return { id: voiceId, data: mf.voices[voiceId] };
+    if (mf.voices && mf.defaultVoice && mf.voices[mf.defaultVoice]) {
+      return { id: mf.defaultVoice, data: mf.voices[mf.defaultVoice] };
+    }
+    if (mf.packs && mf.clips) {
+      return { id: "default", data: { packs: mf.packs, clips: mf.clips } };
+    }
+    return null;
+  }
 
-    packPromises[packKey] = loadManifest().then(function (mf) {
-      if (!mf || !mf.packs || !mf.packs[packKey]) return null;
-      const url = "./audio/" + mf.packs[packKey];
+  function loadPack(voiceId, packKey) {
+    const cacheKey = voiceId + ":" + packKey;
+    if (packBuffers[cacheKey]) return Promise.resolve(packBuffers[cacheKey]);
+    if (packPromises[cacheKey]) return packPromises[cacheKey];
+
+    packPromises[cacheKey] = loadManifest().then(function (mf) {
+      const ve = resolveVoiceEntry(mf, voiceId);
+      if (!ve || !ve.data.packs || !ve.data.packs[packKey]) return null;
+      const url = "./audio/" + ve.data.packs[packKey];
       return fetch(url)
         .then(function (r) {
           if (!r.ok) throw new Error("pack HTTP " + r.status);
@@ -76,27 +117,27 @@
           });
         })
         .then(function (decoded) {
-          packBuffers[packKey] = decoded;
+          packBuffers[cacheKey] = decoded;
           return decoded;
         })
         .catch(function () {
-          delete packPromises[packKey];
+          delete packPromises[cacheKey];
           return null;
         });
     });
 
-    return packPromises[packKey];
+    return packPromises[cacheKey];
   }
 
-  function lookupClip(mf, raw) {
-    if (!mf || !mf.clips) return null;
-    if (mf.clips[raw]) return mf.clips[raw];
+  function lookupClip(clips, raw) {
+    if (!clips) return null;
+    if (clips[raw]) return clips[raw];
     const hira = kataToHira(raw);
-    if (hira !== raw && mf.clips[hira]) return mf.clips[hira];
+    if (hira !== raw && clips[hira]) return clips[hira];
     const noPunct = raw.replace(/[。、？！?!.,\s]+/g, "");
-    if (noPunct && mf.clips[noPunct]) return mf.clips[noPunct];
+    if (noPunct && clips[noPunct]) return clips[noPunct];
     const hiraNoPunct = kataToHira(noPunct);
-    if (hiraNoPunct && mf.clips[hiraNoPunct]) return mf.clips[hiraNoPunct];
+    if (hiraNoPunct && clips[hiraNoPunct]) return clips[hiraNoPunct];
     return null;
   }
 
@@ -138,7 +179,8 @@
 
   function speak(text, opts) {
     const options = opts || {};
-    const rate = typeof options.rate === "number" ? options.rate : 1.0;
+    const voiceId = options.voice || prefs.voice || "yamato";
+    const rate = typeof options.rate === "number" ? options.rate : (prefs.slow ? 0.72 : 1.0);
     const clean = cleanText(text);
     if (!clean) return;
 
@@ -146,7 +188,8 @@
     const ctx = getCtx();
 
     loadManifest().then(function (mf) {
-      const entry = lookupClip(mf, clean);
+      const ve = resolveVoiceEntry(mf, voiceId);
+      const entry = ve && lookupClip(ve.data.clips, clean);
       if (!entry || !ctx) {
         fallbackTTS(clean, rate, options.onError);
         return;
@@ -154,7 +197,7 @@
       const packKey = entry[0];
       const startSec = entry[1];
       const durSec = entry[2];
-      loadPack(packKey).then(function (buffer) {
+      loadPack(ve.id, packKey).then(function (buffer) {
         if (!buffer) {
           fallbackTTS(clean, rate, options.onError);
           return;
@@ -181,13 +224,13 @@
   function unlock() {
     getCtx();
     loadManifest().then(function (mf) {
-      if (mf && mf.packs && mf.packs.kana && !packBuffers.kana) {
-        loadPack("kana");
+      const ve = resolveVoiceEntry(mf, prefs.voice);
+      if (ve && ve.data.packs && ve.data.packs.kana && !packBuffers[ve.id + ":kana"]) {
+        loadPack(ve.id, "kana");
       }
     });
   }
 
-  // Silently preload manifest on script load (does not block rendering)
   if (global.location && global.location.protocol !== "file:") {
     loadManifest();
   }
@@ -196,6 +239,21 @@
     speak: speak,
     stop: stopCurrent,
     unlock: unlock,
-    isReady: function () { return Boolean(manifest && packBuffers.kana); }
+    getVoice: function () { return prefs.voice; },
+    setVoice: function (v) {
+      prefs.voice = v === "mio" ? "mio" : "yamato";
+      savePrefs();
+      if (audioCtx) {
+        loadPack(prefs.voice, "kana");
+      }
+      return prefs.voice;
+    },
+    isSlow: function () { return Boolean(prefs.slow); },
+    setSlow: function (flag) {
+      prefs.slow = Boolean(flag);
+      savePrefs();
+      return prefs.slow;
+    },
+    isReady: function () { return Boolean(manifest && packBuffers[prefs.voice + ":kana"]); }
   };
 })(window);

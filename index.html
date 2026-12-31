@@ -819,6 +819,7 @@
         <a class="pill-btn" id="btn-pdf" href="./pdf.html">溫習指南 PDF</a>
         <button type="button" class="pill-btn" id="btn-offline-info">離線／安裝</button>
         <button type="button" class="pill-btn active" id="btn-romaji">羅馬拼音：開</button>
+        <button type="button" class="pill-btn" id="btn-voice">聲線：男聲</button>
         <button type="button" class="pill-btn" id="btn-speed">語速：正常</button>
         <button type="button" class="pill-btn" id="btn-reset">重置進度</button>
         <button type="button" class="help-icon-btn" id="btn-help" aria-label="使用說明" title="使用說明">?</button>
@@ -2012,11 +2013,34 @@
         switchTab(state.tab);
       });
 
-      document.getElementById("btn-speed").addEventListener("click", function (e) {
+      function syncAudioButtons() {
+        const vBtn = document.getElementById("btn-voice");
+        const sBtn = document.getElementById("btn-speed");
+        const curVoice = window.JP_AUDIO ? window.JP_AUDIO.getVoice() : "yamato";
+        if (vBtn) {
+          vBtn.textContent = curVoice === "mio" ? "聲線：女聲" : "聲線：男聲";
+          vBtn.classList.toggle("active", curVoice === "mio");
+        }
+        if (sBtn) {
+          sBtn.textContent = state.slowSpeech ? "語速：慢速" : "語速：正常";
+          sBtn.classList.toggle("active", state.slowSpeech);
+        }
+      }
+
+      document.getElementById("btn-voice").addEventListener("click", function () {
+        const cur = window.JP_AUDIO ? window.JP_AUDIO.getVoice() : "yamato";
+        const next = cur === "yamato" ? "mio" : "yamato";
+        if (window.JP_AUDIO) window.JP_AUDIO.setVoice(next);
+        syncAudioButtons();
+        speakJP("あ");
+        showToast(next === "mio" ? "已切換為女聲 (Mio)" : "已切換為男聲 (Yamato)");
+      });
+
+      document.getElementById("btn-speed").addEventListener("click", function () {
         state.slowSpeech = !state.slowSpeech;
-        e.currentTarget.textContent = state.slowSpeech ? "語速：慢速" : "語速：正常";
-        e.currentTarget.classList.toggle("active", state.slowSpeech);
-        showToast(state.slowSpeech ? "已切換為慢速朗讀（0.65x）" : "已切換為正常語速");
+        if (window.JP_AUDIO) window.JP_AUDIO.setSlow(state.slowSpeech);
+        syncAudioButtons();
+        showToast(state.slowSpeech ? "已切換為慢速朗讀（0.72x）" : "已切換為正常語速");
       });
 
       const modal = document.getElementById("reset-modal");
@@ -2314,6 +2338,8 @@
       });
 
       loadState();
+      if (window.JP_AUDIO) state.slowSpeech = window.JP_AUDIO.isSlow();
+      syncAudioButtons();
       updateProgress();
       switchTab("kana");
       initOfflineSupport();

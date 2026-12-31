@@ -26,3 +26,11 @@ This project bundles the following open-source software and character stroke-ord
 - **Source:** https://github.com/mozilla/pdf.js
 - **License:** Apache License 2.0
 - **Copyright:** Copyright (c) Mozilla Foundation and contributors
+
+## Chibi TTS (`chibi-tts`, `chibi-yomi`, `chibi-runtime`)
+
+- **Files:** `audio/kana.mp3`, `audio/words.mp3`, `audio/phrases.mp3`, `audio/manifest.json` (pre-generated locally using `chibi-runtime` `chibi-tts:int8`, voice `"mio"`)
+- **Sources:**
+  - https://github.com/simulacra-inc/chibi-tts
+  - https://github.com/simulacra-inc/chibi-runtime
+- **Note:** Audio clips are pre-synthesized locally into compact 48 kbps MP3 sprites so Japanese pronunciation plays instantaneously and 100% offline on iOS and other devices without downloading neural model weights in the browser.

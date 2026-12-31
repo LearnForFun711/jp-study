@@ -296,13 +296,11 @@
     .jump-bar {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
       padding: 4px 0 12px;
       margin-bottom: 6px;
     }
-    .jump-bar::-webkit-scrollbar { display: none; }
     .jump-label {
       display: inline-flex;
       align-items: center;
@@ -472,6 +470,49 @@
       margin-top: 2px;
       font-size: 0.72rem;
       color: var(--subtle);
+    }
+    .stage-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .stage-pill {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 4px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .stage-pill:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .stage-pill.next {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+    .stage-pill.done {
+      border-color: rgba(46, 111, 84, 0.45);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .stage-note-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 2px;
     }
 
     /* Mastery drawer */
@@ -1363,13 +1404,15 @@
         <img class="ui-icon" src="./assets/icons/brush-fude.svg" alt="">
         <span>使用說明 — 日語闖關練習室</span>
       </h3>
-      <p style="margin-bottom:8px;">呢度將學習拆成 <strong>5 大單元、33 個小關</strong>，全部資源同 142 個假名筆順資料都已經離線內建。</p>
+      <p style="margin-bottom:8px;">呢度將學習拆成 <strong>5 大單元、39 個小關</strong>，每關假名 3–5 字並分 <strong>3 階段掌握</strong>；全部資源、142 個假名筆順與 318 段 <strong>chibi-tts</strong> 離線語音都已內建。</p>
 
       <div class="help-section">
-        <h4>1. 自由跳關與學習節奏</h4>
+        <h4>1. 自由跳關與 3 階段學習法</h4>
         <ul class="help-list">
           <li><strong>隨時跳單元：</strong>唔一定要由第一關順序過。已有基礎可以直接按「跳至：」快速跳去 <strong>Unit 4 濁音・拗音</strong> 或 <strong>Unit 5 外來語・N5</strong>。</li>
-          <li><strong>先學先寫，再練習：</strong>平假、片假、易混淆字與濁音關卡會先展示新字讀音與字源，畀你跟住寫一次（唔扣心心），然後先進入選擇、聽力同配對題。</li>
+          <li><strong>階段 1（認音字＋留尾筆）：</strong>先聽語音睇字源跟住描紅，<strong>最後一畫會自動隱藏底字</strong>讓你默寫（1 畫字則描紅後即場再默寫 1 次），再考選擇、聽音同配對。</li>
+          <li><strong>階段 2（平片對應＋第 2 次寫）：</strong>考齊平／片假名互轉與配對，再睇對照字完成第 2 次書寫。</li>
+          <li><strong>階段 3（從零純默寫＋綜合檢定）：</strong>無底字無箭嘴默寫全關假名，最後綜合配對。</li>
           <li><strong>錯題自動重考：</strong>正式練習題答錯會自動排到本關尾段重考，直至真正記熟。</li>
         </ul>
       </div>
@@ -1378,6 +1421,7 @@
         <h4>2. 筆順手寫小提示</h4>
         <ul class="help-list">
           <li><strong>紅色數字起點與箭嘴：</strong>「描紅模式」會標示下一畫落筆位置同方向；熟咗可以切去「<strong>默寫模式</strong>」自我測試。</li>
+          <li><strong>兩段式偷睇提示：</strong>在階段 3 純默寫按第 1 次「<strong>偷睇提示</strong>」會先閃一下起點箭嘴，按第 2 次先會短暫顯示淡底字，幫你真正練出記憶。</li>
           <li><strong>即時協助：</strong>可隨時按「<strong>筆順示範</strong>」重播動畫，或者「<strong>重寫</strong>」。寫錯 1 次會自動高亮正確筆順，試滿 3 次會自動協助完成以免卡關。</li>
         </ul>
       </div>
@@ -1395,8 +1439,8 @@
       <div class="help-section">
         <h4>4. 進度與離線使用</h4>
         <ul class="help-list">
-          <li><strong>100% 本地離線：</strong>本頁音效採用瀏覽器即時合成，並連同筆順資料由 Service Worker 自動緩存；所有 XP、連續日數與熟練度只保存於你部裝置。</li>
-          <li>想查完整文法表、旅行會話或下載 PDF，按右上角「<strong>← 返回溫習室</strong>」即可。</li>
+          <li><strong>100% 本地離線：</strong>內建 <strong>chibi-tts</strong> 預錄離線日語語音與即時合成音效，連同筆順資料由 Service Worker 自動緩存；所有 XP、連續日數與熟練度只保存於你部裝置。</li>
+          <li>想查完整文法表、旅行會話或離線閱讀 PDF，按<strong>左上角「← 退出」</strong>即可返回溫習室。</li>
         </ul>
       </div>
 
@@ -1410,6 +1454,7 @@
 
   <script src="./vendor/hanzi-writer.min.js"></script>
   <script src="./data/game-curriculum.js"></script>
+  <script src="./audio/jp-player.js"></script>
   <script>
     (function () {
       "use strict";
@@ -1463,6 +1508,7 @@
         return {
           completedLessons: {},
           flawlessLessons: {},
+          lessonStages: {},
           xp: 0,
           streak: 0,
           lastPlayDate: "",
@@ -1471,6 +1517,35 @@
           muted: false,
           timedBest: {}
         };
+      }
+      function getLessonStageMap(lessonId) {
+        if (!progress.lessonStages) progress.lessonStages = {};
+        if (!progress.lessonStages[lessonId]) {
+          // Backfill legacy completed lessons as all 3 stages done
+          if (progress.completedLessons && progress.completedLessons[lessonId]) {
+            progress.lessonStages[lessonId] = { 1: true, 2: true, 3: true };
+          } else {
+            return { 1: false, 2: false, 3: false };
+          }
+        }
+        return progress.lessonStages[lessonId];
+      }
+      function getCompletedStageCount(lessonId) {
+        const sm = getLessonStageMap(lessonId);
+        return (sm[1] ? 1 : 0) + (sm[2] ? 1 : 0) + (sm[3] ? 1 : 0);
+      }
+      function getNextStage(lessonId) {
+        const sm = getLessonStageMap(lessonId);
+        if (!sm[1]) return 1;
+        if (!sm[2]) return 2;
+        if (!sm[3]) return 3;
+        return 1;
+      }
+      function getStageLabels(lesson) {
+        if (lesson.kind === "hira" || lesson.kind === "kata" || lesson.kind === "confuse" || lesson.kind === "dakuten") {
+          return { 1: "認音字", 2: "平片對", 3: "默寫" };
+        }
+        return { 1: "認讀", 2: "聽配", 3: "檢定" };
       }
       let progress = loadProgress();
 
@@ -1544,6 +1619,9 @@
       /* Web Audio synthesizer (100% local, zero audio files) */
       let audioCtx = null;
       function ensureAudio() {
+        if (window.JP_AUDIO && window.JP_AUDIO.unlock) {
+          window.JP_AUDIO.unlock();
+        }
         if (progress.muted) return null;
         try {
           if (!audioCtx) {
@@ -1600,6 +1678,10 @@
       function speakJP(text) {
         const clean = String(text || "").replace(/<[^>]+>/g, "").trim();
         if (!clean) return;
+        if (window.JP_AUDIO && window.JP_AUDIO.speak) {
+          window.JP_AUDIO.speak(clean, { rate: 1.0 });
+          return;
+        }
         if (!("speechSynthesis" in window)) {
           showToast("此裝置不支援離線日文語音，請參考羅馬拼音。");
           return;
@@ -1752,14 +1834,28 @@
         return null;
       }
 
-      function makeLearnWriteExercise(ch, orderIdx, totalNew) {
+      function makeWriteExercise(ch, opts) {
         const info = KANA_MAP[ch];
         if (!info || !kanaStrokes || !kanaStrokes[ch]) return null;
+        const o = opts || {};
+        const writeMode = o.writeMode || "blind";
+        const isLearn = writeMode === "learn-last-blind";
+        let promptTitle = info.script === "hira" ? "寫出呢個平假名：" : "寫出呢個片假名：";
+        if (writeMode === "learn-last-blind") {
+          promptTitle = info.script === "hira" ? "聽讀音跟住寫（最後一筆默寫）：" : "聽讀音跟住寫（最後一筆默寫）：";
+        } else if (writeMode === "pair-write") {
+          promptTitle = info.script === "hira"
+            ? "睇片假名「" + info.pair + "」，寫出對應平假名："
+            : "睇平假名「" + info.pair + "」，寫出對應片假名：";
+        } else if (writeMode === "blind") {
+          promptTitle = info.script === "hira" ? "憑記憶從零默寫平假名：" : "憑記憶從零默寫片假名：";
+        }
         return {
           kind: "write",
-          isLearn: true,
-          badge: "先學先寫（" + (orderIdx + 1) + "/" + totalNew + "）",
-          promptTitle: info.script === "hira" ? "認識並試寫呢個平假名：" : "認識並試寫呢個片假名：",
+          writeMode: writeMode,
+          isLearn: isLearn,
+          badge: o.badge || "筆順手寫",
+          promptTitle: promptTitle,
           char: ch,
           romaji: info.r,
           pair: info.pair,
@@ -1767,6 +1863,13 @@
           say: ch,
           itemKey: info.key
         };
+      }
+
+      function makeLearnWriteExercise(ch, orderIdx, totalNew) {
+        return makeWriteExercise(ch, {
+          writeMode: "learn-last-blind",
+          badge: "階段 1・先學先寫（" + (orderIdx + 1) + "/" + totalNew + "）"
+        });
       }
 
       function makeLearnPreviewExercise(items, badge, title) {
@@ -1775,23 +1878,6 @@
           badge: badge || "先認識本關生詞",
           promptTitle: title || "點擊任何一張卡聽發音，熟讀後開始練習：",
           items: items
-        };
-      }
-
-      function makeWriteExercise(ch) {
-        const info = KANA_MAP[ch];
-        if (!info || !kanaStrokes || !kanaStrokes[ch]) return null;
-        return {
-          kind: "write",
-          isLearn: false,
-          badge: "筆順手寫",
-          promptTitle: info.script === "hira" ? "寫出呢個平假名：" : "寫出呢個片假名：",
-          char: ch,
-          romaji: info.r,
-          pair: info.pair,
-          hook: info.hook || "",
-          say: ch,
-          itemKey: info.key
         };
       }
 
@@ -1804,107 +1890,120 @@
         };
       }
 
-      function buildLessonExercises(lesson) {
+      function buildLessonStageExercises(lesson, stageNum) {
         const exercises = [];
+        const stage = stageNum || 1;
 
-        if (lesson.kind === "hira" || lesson.kind === "kata" || lesson.kind === "confuse") {
-          const chars = lesson.chars;
-          const pool = chars.concat(lesson.review || []);
+        if (lesson.kind === "hira" || lesson.kind === "kata" || lesson.kind === "confuse" || lesson.kind === "dakuten") {
+          const chars = lesson.chars
+            ? lesson.chars.slice()
+            : DATA.DAKUTEN_ITEMS.filter(function (it) { return lesson.groups.indexOf(it.group) !== -1; }).map(function (it) { return it.h; });
+          const review = lesson.review || [];
+          const pool = chars.concat(review);
+          const writableChars = chars.filter(function (c) { return kanaStrokes && kanaStrokes[c]; });
 
-          // Stage 1: Teach & trace up to 5 new characters FIRST
-          const teachChars = chars.slice(0, 5).filter(function (c) { return kanaStrokes && kanaStrokes[c]; });
-          teachChars.forEach(function (ch, idx) {
-            const lx = makeLearnWriteExercise(ch, idx, teachChars.length);
-            if (lx) exercises.push(lx);
-          });
-
-          // Stage 2: Choice & Listening exercises
-          const chosen = shuffle(chars);
-          chosen.slice(0, Math.min(3, chosen.length)).forEach(function (ch, idx) {
-            const modes = lesson.kind === "kata"
-              ? ["pair-convert", "kana-to-romaji", "romaji-to-kana"]
-              : (lesson.kind === "confuse" ? ["romaji-to-kana", "kana-to-romaji", "pair-convert"] : ["kana-to-romaji", "romaji-to-kana", "listen"]);
-            const ex = makeKanaChoice(ch, modes[idx % modes.length], pool);
-            if (ex) exercises.push(ex);
-          });
-          const extraChar = sample(pool, 1)[0];
-          if (extraChar) {
-            const extraMode = lesson.kind === "kata" ? "pair-convert" : "listen";
-            const extraEx = makeKanaChoice(extraChar, extraMode, pool);
-            if (extraEx) exercises.push(extraEx);
-          }
-
-          // Stage 3: Pair matching (4-5 pairs)
-          const matchChars = sample(pool, Math.min(5, pool.length));
-          if (matchChars.length >= 3) {
-            const pairs = matchChars.map(function (ch) {
-              const info = KANA_MAP[ch];
-              const usePair = lesson.kind === "kata" || (lesson.kind === "confuse" && Math.random() < 0.45);
-              return {
-                id: ch,
-                left: info.char,
-                right: usePair ? info.pair : info.r,
-                say: info.char,
-                itemKey: info.key
-              };
+          if (stage === 1) {
+            // Stage 1: Audio + Learn + Trace with LAST-STROKE BLIND recall for EVERY char
+            writableChars.forEach(function (ch, idx) {
+              const wx = makeWriteExercise(ch, {
+                writeMode: "learn-last-blind",
+                badge: "階段 1・認音寫字（" + (idx + 1) + "/" + writableChars.length + "）"
+              });
+              if (wx) exercises.push(wx);
             });
-            exercises.push(makeMatchExercise(pairs, lesson.kind === "kata" ? "平片配對" : "讀音配對", "逐對配對正確嘅組合："));
+            // Full coverage recognition quiz (every target char)
+            shuffle(chars).forEach(function (ch, idx) {
+              const modes = ["kana-to-romaji", "listen", "romaji-to-kana"];
+              const ex = makeKanaChoice(ch, modes[idx % modes.length], pool);
+              if (ex) exercises.push(ex);
+            });
+            // Mix 1-2 review chars if available
+            sample(review, Math.min(2, review.length)).forEach(function (ch) {
+              const ex = makeKanaChoice(ch, "listen", pool);
+              if (ex) { ex.badge = "舊字複習"; exercises.push(ex); }
+            });
+            // Match board (all target chars)
+            if (chars.length >= 3) {
+              exercises.push(makeMatchExercise(
+                chars.map(function (ch) {
+                  const info = KANA_MAP[ch];
+                  return { id: ch, left: info.char, right: info.r, say: info.char, itemKey: info.key };
+                }),
+                "階段 1・讀音配對",
+                "配對本關假名與羅馬拼音："
+              ));
+            }
+          } else if (stage === 2) {
+            // Stage 2: Hiragana <-> Katakana correspondence + 2nd WRITE pass for EVERY char
+            shuffle(chars).forEach(function (ch) {
+              const ex = makeKanaChoice(ch, "pair-convert", pool);
+              if (ex) exercises.push(ex);
+            });
+            if (chars.length >= 3) {
+              exercises.push(makeMatchExercise(
+                chars.map(function (ch) {
+                  const info = KANA_MAP[ch];
+                  return { id: ch, left: info.char, right: info.pair, say: info.char, itemKey: info.key };
+                }),
+                "階段 2・平片配對",
+                "配對每個假名嘅平／片假名："
+              ));
+            }
+            // 2nd writing pass (prompted by opposite script, faint outline without start-dot arrows)
+            shuffle(writableChars).forEach(function (ch, idx) {
+              const wx = makeWriteExercise(ch, {
+                writeMode: "pair-write",
+                badge: "階段 2・對應書寫（" + (idx + 1) + "/" + writableChars.length + "）"
+              });
+              if (wx) exercises.push(wx);
+            });
+            sample(review, Math.min(2, review.length)).forEach(function (ch) {
+              const ex = makeKanaChoice(ch, "pair-convert", pool);
+              if (ex) { ex.badge = "舊字對應"; exercises.push(ex); }
+            });
+          } else {
+            // Stage 3: Listening warm-up + 100% BLIND writing from scratch (3rd WRITE pass!) + mixed match
+            sample(chars, Math.min(3, chars.length)).forEach(function (ch) {
+              const ex = makeKanaChoice(ch, "listen", pool);
+              if (ex) { ex.badge = "階段 3・聽音辨字"; exercises.push(ex); }
+            });
+            shuffle(writableChars).forEach(function (ch, idx) {
+              const wx = makeWriteExercise(ch, {
+                writeMode: "blind",
+                badge: "階段 3・從零默寫（" + (idx + 1) + "/" + writableChars.length + "）"
+              });
+              if (wx) exercises.push(wx);
+            });
+            const mixMatch = chars.concat(sample(review, Math.max(0, 5 - chars.length))).slice(0, 5);
+            if (mixMatch.length >= 3) {
+              exercises.push(makeMatchExercise(
+                mixMatch.map(function (ch, i) {
+                  const info = KANA_MAP[ch];
+                  return { id: ch, left: info.char, right: i % 2 === 0 ? info.r : info.pair, say: info.char, itemKey: info.key };
+                }),
+                "階段 3・綜合配對",
+                "綜合檢定：配對讀音或平／片假名："
+              ));
+            }
           }
-        } else if (lesson.kind === "dakuten") {
-          const items = DATA.DAKUTEN_ITEMS.filter(function (it) { return lesson.groups.indexOf(it.group) !== -1; });
-          const reviewItems = lesson.reviewGroups
-            ? DATA.DAKUTEN_ITEMS.filter(function (it) { return lesson.reviewGroups.indexOf(it.group) !== -1; })
-            : [];
-          const chars = [];
-          items.forEach(function (it) { chars.push(it.h); chars.push(it.k); });
-          const pool = chars.slice();
-          reviewItems.forEach(function (it) { pool.push(it.h); pool.push(it.k); });
-
-          // Stage 1: Teach & trace 5 primary Hiragana FIRST (shows Katakana pair on card)
-          const teachItems = items.slice(0, 5).filter(function (it) { return kanaStrokes && kanaStrokes[it.h]; });
-          teachItems.forEach(function (it, idx) {
-            const lx = makeLearnWriteExercise(it.h, idx, teachItems.length);
-            if (lx) exercises.push(lx);
-          });
-
-          // Stage 2: Choice & Listening
-          sample(chars, 4).forEach(function (ch, i) {
-            const modes = ["kana-to-romaji", "romaji-to-kana", "pair-convert", "listen"];
-            const ex = makeKanaChoice(ch, modes[i % modes.length], pool);
-            if (ex) exercises.push(ex);
-          });
-
-          // Stage 3: Matching
-          const mItems = sample(items.concat(reviewItems), Math.min(5, items.length + reviewItems.length));
-          exercises.push(makeMatchExercise(
-            mItems.map(function (it) {
-              const useKata = Math.random() < 0.5;
-              return { id: it.h + it.r, left: useKata ? it.k : it.h, right: it.r, say: it.h, itemKey: it.h };
-            }),
-            "濁音配對",
-            "將濁音／半濁音配對正確讀音："
-          ));
         } else if (lesson.kind === "youon") {
           const items = lesson.indices.map(function (i) { return DATA.YOUON_ITEMS[i]; }).filter(Boolean);
-          // Stage 1: Preview all youon cards first
-          exercises.push(makeLearnPreviewExercise(
-            items.slice(0, 6).map(function (it) {
-              return { jp: it.h + " / " + it.k, r: it.r, zh: "例：" + it.ex + "（" + it.exZh + "）", say: it.h };
-            }),
-            "先認識拗音",
-            "點擊任何一張卡聽發音，熟讀後開始練習："
-          ));
-          sample(items, Math.min(4, items.length)).forEach(function (it, i) {
-            const isKata = i % 2 === 1;
-            const target = isKata ? it.k : it.h;
-            const dist = sample(items.filter(function (x) { return x.r !== it.r; }), 3);
-            if (i % 2 === 0) {
+          if (stage === 1) {
+            exercises.push(makeLearnPreviewExercise(
+              items.map(function (it) {
+                return { jp: it.h + " / " + it.k, r: it.r, zh: "例：" + it.ex + "（" + it.exZh + "）", say: it.h };
+              }),
+              "階段 1・先認識拗音",
+              "點擊任何一張卡聽發音，熟讀後開始練習："
+            ));
+            shuffle(items).forEach(function (it) {
+              const dist = sample(DATA.YOUON_ITEMS.filter(function (x) { return x.r !== it.r; }), 3);
               exercises.push({
                 kind: "choice",
                 sub: "youon",
                 badge: "拗音讀音",
                 promptTitle: "呢組拗音點讀？",
-                promptHtml: '<div class="prompt-big">' + target + '</div>',
+                promptHtml: '<div class="prompt-big">' + it.h + '</div>',
                 say: it.h,
                 answer: it.r,
                 options: shuffle([it.r].concat(dist.map(function (x) { return x.r; }))),
@@ -1912,158 +2011,177 @@
                 explain: it.h + "／" + it.k + "（" + it.r + "）｜例字：" + it.ex + "（" + it.exZh + "）",
                 itemKey: it.h
               });
-            } else {
+            });
+            exercises.push(makeMatchExercise(
+              sample(items, Math.min(5, items.length)).map(function (it) { return { id: it.h, left: it.h, right: it.r, say: it.h, itemKey: it.h }; }),
+              "讀音配對",
+              "將拗音配對正確羅馬拼音："
+            ));
+          } else if (stage === 2) {
+            shuffle(items).forEach(function (it) {
+              const dist = sample(DATA.YOUON_ITEMS.filter(function (x) { return x.r !== it.r; }), 3);
               exercises.push({
                 kind: "choice",
                 sub: "youon",
-                badge: "看音選拗音",
-                promptTitle: "揀出對應呢個讀音嘅拗音：",
-                promptHtml: '<div class="prompt-big romaji">' + it.r + '</div>',
+                badge: "平片拗音",
+                promptTitle: "揀出「" + it.h + "」對應嘅片假名：",
+                promptHtml: '<div class="prompt-big">' + it.h + '</div>',
                 say: it.h,
-                answer: target,
-                options: shuffle([target].concat(dist.map(function (x) { return isKata ? x.k : x.h; }))),
+                answer: it.k,
+                options: shuffle([it.k].concat(dist.map(function (x) { return x.k; }))),
                 optionClass: "",
-                explain: it.r + " = " + it.h + "／" + it.k + "｜例字：" + it.ex + "（" + it.exZh + "）",
+                explain: it.h + " = " + it.k + "（" + it.r + "）",
                 itemKey: it.h
               });
-            }
-          });
-          const mItems = sample(items, Math.min(5, items.length));
-          exercises.push(makeMatchExercise(
-            mItems.map(function (it) { return { id: it.h, left: it.h, right: it.r, say: it.h, itemKey: it.h }; }),
-            "拗音配對",
-            "將拗音配對正確羅馬拼音："
-          ));
-          const mItems2 = sample(items, Math.min(4, items.length));
-          exercises.push(makeMatchExercise(
-            mItems2.map(function (it) { return { id: it.k, left: it.h, right: it.k, say: it.h, itemKey: it.h }; }),
-            "平片拗音",
-            "配對平假名同片假名拗音："
-          ));
+            });
+            exercises.push(makeMatchExercise(
+              sample(items, Math.min(5, items.length)).map(function (it) { return { id: it.k, left: it.h, right: it.k, say: it.h, itemKey: it.h }; }),
+              "平片拗音配對",
+              "配對平假名同片假名拗音："
+            ));
+          } else {
+            sample(items, Math.min(6, items.length)).forEach(function (it, i) {
+              const dist = sample(DATA.YOUON_ITEMS.filter(function (x) { return x.r !== it.r; }), 3);
+              const isListen = i % 2 === 0;
+              exercises.push({
+                kind: "choice",
+                sub: isListen ? "listen" : "youon",
+                badge: isListen ? "聽音辨拗音" : "看音選拗音",
+                promptTitle: isListen ? "聽發音，揀出正確嘅拗音：" : "揀出對應呢個讀音嘅拗音：",
+                promptHtml: isListen ? '<div class="prompt-sub">按下面按鈕重聽發音</div>' : '<div class="prompt-big romaji">' + it.r + '</div>',
+                isListen: isListen,
+                fallbackHint: isListen ? "讀音提示：" + it.r : "",
+                say: it.h,
+                answer: it.h,
+                options: shuffle([it.h].concat(dist.map(function (x) { return x.h; }))),
+                optionClass: "",
+                explain: it.h + "／" + it.k + "（" + it.r + "）｜例字：" + it.ex + "（" + it.exZh + "）",
+                itemKey: it.h
+              });
+            });
+            exercises.push(makeMatchExercise(
+              sample(items, Math.min(5, items.length)).map(function (it) { return { id: it.h + "-m", left: it.k, right: it.r, say: it.h, itemKey: it.h }; }),
+              "綜合配對",
+              "配對片假名拗音與羅馬拼音："
+            ));
+          }
         } else if (lesson.kind === "loanword") {
           const items = DATA.LOANWORDS.filter(function (w) { return w.group === lesson.group; });
           const allOther = DATA.LOANWORDS.filter(function (w) { return w.group !== lesson.group; });
-          // Stage 1: Preview loanwords first
-          exercises.push(makeLearnPreviewExercise(
-            items.slice(0, 6).map(function (w) {
-              return { jp: escHtml(w.k), r: w.r, zh: w.zh, say: w.k };
-            }),
-            "先認識外來語",
-            "點擊聽發音同記住意思，準備好再開始闖關："
-          ));
-          shuffle(items).slice(0, 4).forEach(function (w, i) {
-            const distractors = sample(items.concat(allOther).filter(function (x) { return x.k !== w.k; }), 3);
-            if (i % 2 === 0) {
+          if (stage === 1) {
+            exercises.push(makeLearnPreviewExercise(
+              items.map(function (w) { return { jp: escHtml(w.k), r: w.r, zh: w.zh, say: w.k }; }),
+              "階段 1・先認識外來語",
+              "點擊聽發音同記住意思，準備好再開始："
+            ));
+            shuffle(items).forEach(function (w) {
+              const dist = sample(items.concat(allOther).filter(function (x) { return x.k !== w.k; }), 3);
               exercises.push({
-                kind: "choice",
-                sub: "word-to-zh",
-                badge: "外來語識讀",
+                kind: "choice", sub: "word-to-zh", badge: "外來語識讀",
                 promptTitle: "呢個外來語咩意思？",
                 promptHtml: '<div class="prompt-big word">' + escHtml(w.k) + '</div><div class="prompt-sub">' + escHtml(w.r) + '</div>',
-                say: w.k,
-                answer: w.zh,
-                options: shuffle([w.zh].concat(distractors.map(function (x) { return x.zh; }))),
-                optionClass: "text-md",
-                explain: w.k + "（" + w.r + "）= " + w.zh,
-                itemKey: w.k
+                say: w.k, answer: w.zh,
+                options: shuffle([w.zh].concat(dist.map(function (x) { return x.zh; }))),
+                optionClass: "text-md", explain: w.k + "（" + w.r + "）= " + w.zh, itemKey: w.k
               });
-            } else {
+            });
+            exercises.push(makeMatchExercise(
+              sample(items, Math.min(5, items.length)).map(function (w) { return { id: w.k, left: w.k, right: w.zh, say: w.k, itemKey: w.k }; }),
+              "外來語配對", "將片假名外來語配對中文意思："
+            ));
+          } else if (stage === 2) {
+            shuffle(items).forEach(function (w) {
+              const dist = sample(items.concat(allOther).filter(function (x) { return x.k !== w.k; }), 3);
               exercises.push({
-                kind: "choice",
-                sub: "zh-to-word",
-                badge: "中文選外來語",
+                kind: "choice", sub: "zh-to-word", badge: "中文選外來語",
                 promptTitle: "「" + w.zh + "」嘅片假名係邊個？",
                 promptHtml: '<div class="prompt-big word">' + escHtml(w.zh) + '</div>',
-                say: w.k,
-                answer: w.k,
-                options: shuffle([w.k].concat(distractors.map(function (x) { return x.k; }))),
-                optionClass: "text-md",
-                explain: w.zh + " = " + w.k + "（" + w.r + "）",
-                itemKey: w.k
+                say: w.k, answer: w.k,
+                options: shuffle([w.k].concat(dist.map(function (x) { return x.k; }))),
+                optionClass: "text-md", explain: w.zh + " = " + w.k + "（" + w.r + "）", itemKey: w.k
               });
-            }
-          });
-          const mItems = sample(items, Math.min(5, items.length));
-          exercises.push(makeMatchExercise(
-            mItems.map(function (w) { return { id: w.k, left: w.k, right: w.zh, say: w.k, itemKey: w.k }; }),
-            "外來語配對",
-            "將片假名外來語配對中文意思："
-          ));
-          // Include 1 listening review
-          const lWord = sample(items, 1)[0];
-          if (lWord) {
-            const distractors = sample(DATA.LOANWORDS.filter(function (x) { return x.k !== lWord.k; }), 3);
-            exercises.push({
-              kind: "choice",
-              sub: "listen",
-              badge: "外來語聽力",
-              promptTitle: "聽發音，揀出正確嘅外來語：",
-              promptHtml: '<div class="prompt-sub">按下面按鈕重聽日文發音</div>',
-              isListen: true,
-              fallbackHint: "中文提示：" + lWord.zh + "（" + lWord.r + "）",
-              say: lWord.k,
-              answer: lWord.k,
-              options: shuffle([lWord.k].concat(distractors.map(function (x) { return x.k; }))),
-              optionClass: "text-md",
-              explain: lWord.k + "（" + lWord.r + "）= " + lWord.zh,
-              itemKey: lWord.k
             });
+            exercises.push(makeMatchExercise(
+              sample(items, Math.min(5, items.length)).map(function (w) { return { id: w.k + "-r", left: w.k, right: w.r, say: w.k, itemKey: w.k }; }),
+              "讀音配對", "將外來語配對羅馬拼音："
+            ));
+          } else {
+            sample(items, Math.min(5, items.length)).forEach(function (w) {
+              const dist = sample(DATA.LOANWORDS.filter(function (x) { return x.k !== w.k; }), 3);
+              exercises.push({
+                kind: "choice", sub: "listen", badge: "外來語聽力",
+                promptTitle: "聽發音，揀出正確嘅外來語：",
+                promptHtml: '<div class="prompt-sub">按下面按鈕重聽日文發音</div>',
+                isListen: true, fallbackHint: "中文提示：" + w.zh + "（" + w.r + "）",
+                say: w.k, answer: w.k,
+                options: shuffle([w.k].concat(dist.map(function (x) { return x.k; }))),
+                optionClass: "text-md", explain: w.k + "（" + w.r + "）= " + w.zh, itemKey: w.k
+              });
+            });
+            exercises.push(makeMatchExercise(
+              sample(items.concat(sample(allOther, 2)), Math.min(5, items.length + 2)).map(function (w) { return { id: w.k + "-f", left: w.k, right: w.zh, say: w.k, itemKey: w.k }; }),
+              "綜合配對", "綜合檢定外來語與中文："
+            ));
           }
         } else if (lesson.kind === "n5") {
           const items = DATA.N5_WORDS.filter(function (w) { return w.group === lesson.group; });
           const others = DATA.N5_WORDS.filter(function (w) { return w.group !== lesson.group; });
-          // Stage 1: Preview N5 words first
-          exercises.push(makeLearnPreviewExercise(
-            items.slice(0, 6).map(function (w) {
-              return { jp: w.jp, r: w.r, zh: w.zh, say: w.plain };
-            }),
-            "先認識 N5 單字",
-            "點擊聽發音同記住意思，準備好再開始練習："
-          ));
-          sample(items, 5).forEach(function (w, i) {
-            const dist = sample(items.concat(others).filter(function (x) { return x.plain !== w.plain && x.zh !== w.zh; }), 3);
-            if (i % 2 === 0) {
+          const batch = stage === 1 ? items.slice(0, 6) : sample(items, Math.min(6, items.length));
+          if (stage === 1) {
+            exercises.push(makeLearnPreviewExercise(
+              batch.map(function (w) { return { jp: w.jp, r: w.r, zh: w.zh, say: w.plain }; }),
+              "階段 1・先認識 N5 單字",
+              "點擊聽發音同記住意思，準備好再開始："
+            ));
+            batch.forEach(function (w) {
+              const dist = sample(items.concat(others).filter(function (x) { return x.plain !== w.plain && x.zh !== w.zh; }), 3);
               exercises.push({
-                kind: "choice",
-                sub: "word-to-zh",
-                badge: "N5 單字",
+                kind: "choice", sub: "word-to-zh", badge: "N5 單字",
                 promptTitle: "呢個 N5 單字咩意思？",
                 promptHtml: '<div class="prompt-big word">' + w.jp + '</div><div class="prompt-sub">' + escHtml(w.r) + '</div>',
-                say: w.plain,
-                answer: w.zh,
+                say: w.plain, answer: w.zh,
                 options: shuffle([w.zh].concat(dist.map(function (x) { return x.zh; }))),
-                optionClass: "text-md",
-                explain: w.plain + "（" + w.r + "）= " + w.zh,
-                itemKey: w.plain
+                optionClass: "text-md", explain: w.plain + "（" + w.r + "）= " + w.zh, itemKey: w.plain
               });
-            } else {
+            });
+            exercises.push(makeMatchExercise(
+              sample(batch, Math.min(5, batch.length)).map(function (w) { return { id: w.plain, left: w.plain, right: w.zh, say: w.plain, itemKey: w.plain }; }),
+              "N5 配對", "配對日文單字與中文意思："
+            ));
+          } else if (stage === 2) {
+            batch.forEach(function (w) {
+              const dist = sample(items.concat(others).filter(function (x) { return x.plain !== w.plain && x.zh !== w.zh; }), 3);
               exercises.push({
-                kind: "choice",
-                sub: "zh-to-word",
-                badge: "中文選日文",
+                kind: "choice", sub: "zh-to-word", badge: "中文選日文",
                 promptTitle: "揀出「" + w.zh + "」嘅日文讀法：",
                 promptHtml: '<div class="prompt-big word">' + escHtml(w.zh) + '</div>',
-                say: w.plain,
-                answer: w.plain,
+                say: w.plain, answer: w.plain,
                 options: shuffle([w.plain].concat(dist.map(function (x) { return x.plain; }))),
-                optionClass: "text-md",
-                explain: w.zh + " = " + w.plain + "（" + w.r + "）",
-                itemKey: w.plain
+                optionClass: "text-md", explain: w.zh + " = " + w.plain + "（" + w.r + "）", itemKey: w.plain
               });
-            }
-          });
-          const mItems = sample(items, Math.min(5, items.length));
-          exercises.push(makeMatchExercise(
-            mItems.map(function (w) { return { id: w.plain, left: w.plain, right: w.zh, say: w.plain, itemKey: w.plain }; }),
-            "N5 配對",
-            "配對日文單字與中文意思："
-          ));
-          const mItems2 = sample(items, Math.min(5, items.length));
-          exercises.push(makeMatchExercise(
-            mItems2.map(function (w) { return { id: w.plain + "-r", left: w.plain, right: w.r, say: w.plain, itemKey: w.plain }; }),
-            "讀音配對",
-            "配對日文假名與羅馬拼音："
-          ));
+            });
+            exercises.push(makeMatchExercise(
+              sample(batch, Math.min(5, batch.length)).map(function (w) { return { id: w.plain + "-r", left: w.plain, right: w.r, say: w.plain, itemKey: w.plain }; }),
+              "讀音配對", "配對日文假名與羅馬拼音："
+            ));
+          } else {
+            batch.forEach(function (w) {
+              const dist = sample(items.concat(others).filter(function (x) { return x.plain !== w.plain && x.zh !== w.zh; }), 3);
+              exercises.push({
+                kind: "choice", sub: "listen", badge: "N5 聽力檢定",
+                promptTitle: "聽發音，揀出正確嘅意思：",
+                promptHtml: '<div class="prompt-sub">按下面按鈕重聽日文發音</div>',
+                isListen: true, fallbackHint: "假名提示：" + w.plain + "（" + w.r + "）",
+                say: w.plain, answer: w.zh,
+                options: shuffle([w.zh].concat(dist.map(function (x) { return x.zh; }))),
+                optionClass: "text-md", explain: w.plain + "（" + w.r + "）= " + w.zh, itemKey: w.plain
+              });
+            });
+            exercises.push(makeMatchExercise(
+              sample(items, Math.min(5, items.length)).map(function (w) { return { id: w.plain + "-f", left: w.plain, right: w.zh, say: w.plain, itemKey: w.plain }; }),
+              "綜合配對", "綜合檢定 N5 單字與中文："
+            ));
+          }
         }
 
         return exercises;
@@ -2175,9 +2293,14 @@
         document.getElementById("life-mode-label").textContent = isHearts ? "挑戰 5 心" : "輕鬆無限心";
 
         const totalLessons = ALL_LESSONS.length;
-        const doneCount = ALL_LESSONS.filter(function (entry) { return Boolean(progress.completedLessons[entry.lesson.id]); }).length;
-        const pct = totalLessons ? Math.round((doneCount / totalLessons) * 100) : 0;
-        document.getElementById("overall-progress-label").textContent = "已完成 " + doneCount + " / " + totalLessons + " 關（" + pct + "%）";
+        const totalStages = totalLessons * 3;
+        const doneStages = ALL_LESSONS.reduce(function (acc, entry) {
+          return acc + getCompletedStageCount(entry.lesson.id);
+        }, 0);
+        const doneCount = ALL_LESSONS.filter(function (entry) { return getCompletedStageCount(entry.lesson.id) === 3; }).length;
+        const pct = totalStages ? Math.round((doneStages / totalStages) * 100) : 0;
+        document.getElementById("overall-progress-label").textContent =
+          "已完成 " + doneStages + " / " + totalStages + " 階段（" + doneCount + " / " + totalLessons + " 關全通，" + pct + "%）";
         document.getElementById("overall-progress-fill").style.width = pct + "%";
 
         const bestVals = Object.keys(progress.timedBest || {}).map(function (k) { return progress.timedBest[k] || 0; });
@@ -2227,8 +2350,12 @@
 
           html += '<div class="lesson-grid">';
           u.lessons.forEach(function (l) {
-            const isDone = Boolean(progress.completedLessons[l.id]);
-            const isFlawless = Boolean(progress.flawlessLessons[l.id]);
+            const stageMap = getLessonStageMap(l.id);
+            const stageCount = getCompletedStageCount(l.id);
+            const nextStage = getNextStage(l.id);
+            const labels = getStageLabels(l);
+            const isDone = stageCount === 3;
+            const isFlawless = Boolean(progress.flawlessLessons[l.id]) && isDone;
             const isRec = l.id === recId;
             let cls = "lesson-node";
             if (isFlawless) cls += " flawless";
@@ -2238,43 +2365,37 @@
             let stampHtml = "";
             if (isFlawless) stampHtml = '<img class="ui-icon" src="./assets/icons/hanko-master.svg" alt="優">';
             else if (isDone) stampHtml = '<img class="ui-icon" src="./assets/icons/hanko-pass.svg" alt="済">';
+            else if (stageCount > 0) stampHtml = '<span class="ln-rec-tag">' + stageCount + '/3</span>';
             else if (isRec) stampHtml = '<span class="ln-rec-tag">建議</span>';
 
             let preview = "";
-            let modesHtml = "";
             if (l.chars) {
-              preview = l.chars.slice(0, 6).join(" ");
-              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/brush-fude.svg" alt="">' +
-                '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
-                '<img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">' +
-                '<span>寫・選・配對</span>';
+              preview = l.chars.join(" ");
             } else if (l.kind === "dakuten") {
-              preview = DATA.DAKUTEN_ITEMS.filter(function (it) { return l.groups.indexOf(it.group) !== -1; }).slice(0, 5).map(function (it) { return it.h; }).join(" ");
-              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/brush-fude.svg" alt="">' +
-                '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
-                '<span>寫・選・配對</span>';
+              preview = DATA.DAKUTEN_ITEMS.filter(function (it) { return l.groups.indexOf(it.group) !== -1; }).map(function (it) { return it.h; }).join(" ");
             } else if (l.kind === "youon") {
-              preview = l.indices.slice(0, 4).map(function (i) { return DATA.YOUON_ITEMS[i].h; }).join(" ");
-              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
-                '<img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">' +
-                '<span>選・聽・配對</span>';
+              preview = l.indices.slice(0, 5).map(function (i) { return DATA.YOUON_ITEMS[i].h; }).join(" ");
             } else if (l.kind === "loanword") {
               preview = DATA.LOANWORDS.filter(function (w) { return w.group === l.group; }).slice(0, 3).map(function (w) { return w.k; }).join("・");
-              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
-                '<img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">' +
-                '<span>識讀・聽・配對</span>';
             } else if (l.kind === "n5") {
               preview = DATA.N5_WORDS.filter(function (w) { return w.group === l.group; }).slice(0, 4).map(function (w) { return w.plain; }).join("・");
-              modesHtml = '<img class="ui-icon ui-icon-sm" src="./assets/icons/cards-match.svg" alt="">' +
-                '<span>識讀・配對</span>';
             }
 
-            html += '<button type="button" class="' + cls + '" data-lesson-id="' + l.id + '">' +
+            let pillsHtml = '<div class="stage-pills">';
+            [1, 2, 3].forEach(function (sn) {
+              const sDone = Boolean(stageMap[sn]);
+              const sCls = "stage-pill" + (sDone ? " done" : (sn === nextStage ? " next" : ""));
+              pillsHtml += '<button type="button" class="' + sCls + '" data-lesson-id="' + l.id + '" data-stage="' + sn + '">' +
+                sn + ' ' + labels[sn] + '</button>';
+            });
+            pillsHtml += '</div>';
+
+            html += '<div class="' + cls + '" data-lesson-id="' + l.id + '" data-stage="' + nextStage + '">' +
               '<div class="ln-top"><span class="ln-num">U' + u.num + '-' + l.num + '</span>' + stampHtml + '</div>' +
               '<div class="ln-title">' + escHtml(l.title) + '</div>' +
               '<div class="ln-preview">' + escHtml(preview) + '</div>' +
-              '<div class="ln-modes">' + modesHtml + '</div>' +
-              '</button>';
+              pillsHtml +
+              '</div>';
           });
           html += '</div>';
           card.innerHTML = html;
@@ -2305,17 +2426,20 @@
       /* ==================== SESSION ENGINE ==================== */
       let session = null;
 
-      async function startLessonById(lessonId) {
+      async function startLessonById(lessonId, stageNum) {
         ensureAudio();
         const entry = ALL_LESSONS.find(function (e) { return e.lesson.id === lessonId; });
         if (!entry) return;
+        const stage = stageNum || getNextStage(entry.lesson.id);
+        const labels = getStageLabels(entry.lesson);
         await loadStrokeData();
-        const exercises = buildLessonExercises(entry.lesson);
+        const exercises = buildLessonStageExercises(entry.lesson, stage);
         startSession({
           mode: "lesson",
           lessonId: entry.lesson.id,
+          stageNum: stage,
           unitId: entry.unit.id,
-          title: "U" + entry.unit.num + "-" + entry.lesson.num + " " + entry.lesson.title,
+          title: "U" + entry.unit.num + "-" + entry.lesson.num + " " + entry.lesson.title + "（階段 " + stage + "/3：" + labels[stage] + "）",
           queue: exercises,
           originalCount: exercises.length
         });
@@ -2347,6 +2471,7 @@
         session = {
           mode: cfg.mode,
           lessonId: cfg.lessonId,
+          stageNum: cfg.stageNum || 1,
           unitId: cfg.unitId || null,
           title: cfg.title,
           queue: cfg.queue,
@@ -2780,13 +2905,20 @@
         const strokeInfo = kanaStrokes && kanaStrokes[ex.char];
         const totalStrokes = strokeInfo && strokeInfo.strokes ? strokeInfo.strokes.length : 0;
         const PAD = 16;
-        let showOutline = ex.isLearn ? true : (getMasteryLevel(ex.itemKey) < 2);
-        let showHook = Boolean(ex.isLearn || isReviewingDone);
+        const writeMode = ex.writeMode || (ex.isLearn ? "learn-last-blind" : "blind");
+        const isLastBlind = writeMode === "learn-last-blind";
+        const isPairWrite = writeMode === "pair-write";
+        const isFullBlind = writeMode === "blind";
+
+        let showOutline = !isFullBlind;
+        let showGuideArrows = isLastBlind;
+        let showHook = Boolean(isLastBlind || isReviewingDone);
+        let oneStrokeRecallPass = false;
         let writer = null;
         let currentSize = 244;
         let currentStrokeIdx = 0;
 
-        const learnCardHtml = ex.isLearn
+        const headerCardHtml = isLastBlind
           ? '<div class="learn-header-card">' +
             '<div class="learn-big-glyph">' + escHtml(ex.char) + '</div>' +
             '<div class="learn-meta">' +
@@ -2795,25 +2927,40 @@
             '<span class="learn-pair">對應：' + escHtml(ex.pair) + '</span>' +
             '</div>' +
             '<div class="learn-hook">' + escHtml(ex.hook || "") + '</div>' +
+            '<span class="stage-note-pill">' + (totalStrokes <= 1 ? '寫 1 次描紅後，再憑記憶默寫 1 次' : '最後第 ' + totalStrokes + ' 畫會隱藏底字讓你默寫') + '</span>' +
             '</div>' +
             '<button type="button" class="btn" id="btn-learn-audio" style="padding:8px 10px;" aria-label="聽發音">' +
             '<img class="ui-icon" src="./assets/icons/audio-wave.svg" alt=""></button>' +
             '</div>'
-          : '';
+          : (isPairWrite
+            ? '<div class="learn-header-card">' +
+              '<div class="learn-big-glyph">' + escHtml(ex.pair) + '</div>' +
+              '<div class="learn-meta">' +
+              '<div class="learn-meta-top">' +
+              '<span class="learn-romaji">' + escHtml(ex.romaji) + '</span>' +
+              '<span class="learn-pair">寫出對應假名</span>' +
+              '</div>' +
+              '<div class="learn-hook">先睇對照字「' + escHtml(ex.pair) + '」，再寫第 2 次加深記憶。</div>' +
+              '</div>' +
+              '<button type="button" class="btn" id="btn-learn-audio" style="padding:8px 10px;" aria-label="聽發音">' +
+              '<img class="ui-icon" src="./assets/icons/audio-wave.svg" alt=""></button>' +
+              '</div>'
+            : '');
 
         const html = '<div class="ex-meta"><span class="' + badgeCls + '">' +
           '<img class="ui-icon ui-icon-sm" src="./assets/icons/brush-fude.svg" alt="">' + escHtml(badgeText) + '</span>' +
           '<span style="font-size:0.8rem;color:var(--subtle);">' + (session.idx + 1) + ' / ' + session.queue.length + '</span></div>' +
-          '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + (ex.isLearn ? '' : ' <span style="font-family:var(--font-mono);color:var(--accent);">' + escHtml(ex.romaji) + '</span>') + '</h2>' +
+          '<h2 class="ex-prompt-title">' + escHtml(ex.promptTitle) + (isFullBlind ? ' <span style="font-family:var(--font-mono);color:var(--accent);">' + escHtml(ex.romaji) + '</span>' : '') + '</h2>' +
           '<div class="write-wrap">' +
-          learnCardHtml +
+          headerCardHtml +
           '<div class="write-toolbar">' +
           '<button type="button" class="pill-btn ' + (showOutline ? "active" : "") + '" id="btn-w-trace">描紅模式</button>' +
           '<button type="button" class="pill-btn ' + (!showOutline ? "active" : "") + '" id="btn-w-blind">默寫模式</button>' +
-          (ex.isLearn ? '' : '<button type="button" class="pill-btn" id="btn-w-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">讀音</button>') +
-          (ex.isLearn ? '' : '<button type="button" class="pill-btn" id="btn-w-hook">字源提示</button>') +
+          (isFullBlind ? '<button type="button" class="pill-btn" id="btn-w-peek">偷睇提示</button>' : '') +
+          ((isLastBlind || isPairWrite) ? '' : '<button type="button" class="pill-btn" id="btn-w-audio"><img class="ui-icon ui-icon-sm" src="./assets/icons/audio-wave.svg" alt="">讀音</button>') +
+          (isLastBlind ? '' : '<button type="button" class="pill-btn" id="btn-w-hook">字源提示</button>') +
           '</div>' +
-          (ex.isLearn ? '' : '<div class="hook-box" id="w-hook-box" ' + (showHook ? '' : 'hidden') + '>' + escHtml(ex.hook || ("對應假名：" + ex.pair)) + '</div>') +
+          (isLastBlind ? '' : '<div class="hook-box" id="w-hook-box" ' + (showHook ? '' : 'hidden') + '>' + escHtml(ex.hook || ("對應假名：" + ex.pair)) + '</div>') +
           '<div class="write-pad-frame"><div class="hanzi-stage" id="hanzi-stage"><div id="hanzi-mount"></div><svg id="stroke-guide-overlay" aria-hidden="true"></svg></div></div>' +
           '<div class="write-status" id="write-status">準備畫布中…</div>' +
           '<div class="write-toolbar">' +
@@ -2834,7 +2981,7 @@
 
         const learnAudioBtn = document.getElementById("btn-learn-audio");
         if (learnAudioBtn) learnAudioBtn.addEventListener("click", function () { speakJP(ex.say); });
-        if (ex.isLearn && !isReviewingDone) {
+        if (!isReviewingDone) {
           setTimeout(function () {
             if (token === activeRenderToken) speakJP(ex.say);
           }, 180);
@@ -2850,7 +2997,7 @@
 
         function renderStrokeGuide(strokeIdx) {
           if (!guideSvg) return;
-          if (!showOutline || !strokeInfo || !strokeInfo.medians || strokeIdx >= totalStrokes || (session.answered && !isReviewingDone)) {
+          if (!showOutline || !showGuideArrows || oneStrokeRecallPass || !strokeInfo || !strokeInfo.medians || strokeIdx >= totalStrokes || (session.answered && !isReviewingDone)) {
             guideSvg.innerHTML = "";
             return;
           }
@@ -2914,6 +3061,14 @@
               if (token !== activeRenderToken || (session.answered && !isReviewingDone)) return;
               playTone(620 + sd.strokeNum * 55, 0, 0.1, "triangle", 0.05);
               currentStrokeIdx = sd.strokeNum + 1;
+              if (isLastBlind && !oneStrokeRecallPass && totalStrokes >= 2 && currentStrokeIdx === totalStrokes - 1) {
+                // Hide outline and start-dot for the FINAL stroke so user recalls it!
+                if (writer) writer.hideOutline();
+                guideSvg.innerHTML = "";
+                statusEl.className = "write-status";
+                statusEl.textContent = "留尾筆測試：最後第 " + totalStrokes + " 畫請憑記憶默寫（寫錯會有提示）";
+                return;
+              }
               renderStrokeGuide(currentStrokeIdx);
               statusEl.className = "write-status ok";
               if (sd.strokesRemaining > 0) {
@@ -2924,6 +3079,27 @@
             },
             onComplete: function (summary) {
               if (token !== activeRenderToken) return;
+              // For 1-stroke kana in Stage 1, run an immediate blind recall pass on the same pad
+              if (isLastBlind && totalStrokes === 1 && !oneStrokeRecallPass && !isReviewingDone) {
+                oneStrokeRecallPass = true;
+                showOutline = false;
+                showGuideArrows = false;
+                btnTrace.classList.remove("active");
+                btnBlind.classList.add("active");
+                guideSvg.innerHTML = "";
+                speakJP(ex.say);
+                setTimeout(function () {
+                  if (token !== activeRenderToken || session.answered) return;
+                  if (writer) {
+                    writer.hideCharacter();
+                    writer.hideOutline();
+                    writer.quiz(getQuizOpts());
+                  }
+                  statusEl.className = "write-status";
+                  statusEl.textContent = "做得好！而家憑記憶自己默寫一次「" + ex.romaji + "」";
+                }, 480);
+                return;
+              }
               renderStrokeGuide(totalStrokes);
               if (hookBox) hookBox.hidden = false;
               speakJP(ex.say);
@@ -2933,14 +3109,14 @@
                 return;
               }
               if (session.answered) return;
-              const ok = ex.isLearn ? true : (summary.totalMistakes <= 4);
+              const ok = isLastBlind ? true : (summary.totalMistakes <= 4);
               statusEl.className = "write-status ok";
               statusEl.textContent = "完成「" + ex.char + "」（失誤 " + summary.totalMistakes + " 次）";
               handleOutcome(
                 ok,
                 ex.itemKey,
-                (!ex.isLearn && summary.totalMistakes >= 5) ? ex : null,
-                ex.isLearn ? "學識咗「" + ex.char + "（" + ex.romaji + "）」" : (ok ? "書寫完成：「" + ex.char + "」" : "寫完喇，建議最後再練一次「" + ex.char + "」"),
+                (!isLastBlind && summary.totalMistakes >= 5) ? ex : null,
+                isLastBlind ? "學識咗「" + ex.char + "（" + ex.romaji + "）」" : (ok ? "書寫完成：「" + ex.char + "」" : "寫完喇，建議最後再練一次「" + ex.char + "」"),
                 ex.char + "（" + ex.romaji + "）｜對應 " + ex.pair + (ex.hook ? "｜" + ex.hook : ""),
                 ex.say
               );
@@ -2952,6 +3128,11 @@
           if (token !== activeRenderToken) return;
           mount.innerHTML = "";
           currentStrokeIdx = 0;
+          oneStrokeRecallPass = false;
+          showOutline = !isFullBlind;
+          showGuideArrows = isLastBlind;
+          btnTrace.classList.toggle("active", showOutline);
+          btnBlind.classList.toggle("active", !showOutline);
           const padFrame = stage.parentElement;
           currentSize = Math.max(200, Math.min(252, (padFrame.clientWidth || 260) - 8));
           stage.style.width = currentSize + "px";
@@ -2987,13 +3168,22 @@
             }
           });
           statusEl.className = "write-status";
-          statusEl.textContent = (showOutline ? "跟住紅色數字起點同箭嘴寫" : "憑記憶默寫") + "：共 " + totalStrokes + " 畫（可按「筆順示範」）";
+          if (isLastBlind) {
+            statusEl.textContent = totalStrokes <= 1
+              ? "跟住寫 1 次後會再默寫 1 次（共 1 畫）"
+              : "跟住紅色數字起點寫（最後第 " + totalStrokes + " 畫留空默寫）";
+          } else if (isPairWrite) {
+            statusEl.textContent = "跟住淺灰底字寫第 2 次（共 " + totalStrokes + " 畫）";
+          } else {
+            statusEl.textContent = "從零開始默寫（共 " + totalStrokes + " 畫，可按「偷睇提示」）";
+          }
           renderStrokeGuide(0);
           writer.quiz(getQuizOpts());
         }
 
         btnTrace.addEventListener("click", function () {
           showOutline = true;
+          showGuideArrows = true;
           btnTrace.classList.add("active");
           btnBlind.classList.remove("active");
           if (writer && (!session.answered || isReviewingDone)) {
@@ -3005,6 +3195,7 @@
         });
         btnBlind.addEventListener("click", function () {
           showOutline = false;
+          showGuideArrows = false;
           btnBlind.classList.add("active");
           btnTrace.classList.remove("active");
           if (writer && (!session.answered || isReviewingDone)) {
@@ -3014,6 +3205,42 @@
             statusEl.textContent = "已切換默寫模式（共 " + totalStrokes + " 畫）";
           }
         });
+        const peekBtn = document.getElementById("btn-w-peek");
+        if (peekBtn) {
+          let peekLevel = 0;
+          peekBtn.addEventListener("click", function () {
+            if (!writer || (session.answered && !isReviewingDone)) return;
+            if (peekLevel === 0) {
+              // Step 1: flash only start-dot & arrow for current stroke (keeps active recall!)
+              peekLevel = 1;
+              const prevShowOut = showOutline;
+              const prevShowArr = showGuideArrows;
+              showOutline = true;
+              showGuideArrows = true;
+              renderStrokeGuide(currentStrokeIdx);
+              showOutline = prevShowOut;
+              showGuideArrows = prevShowArr;
+              peekBtn.textContent = "再睇底字";
+              statusEl.textContent = "提示第 " + (currentStrokeIdx + 1) + " 畫起點與方向（1.6 秒後隱藏）";
+              setTimeout(function () {
+                if (token !== activeRenderToken || showOutline || (session.answered && !isReviewingDone)) return;
+                guideSvg.innerHTML = "";
+                statusEl.textContent = "繼續憑記憶默寫（共 " + totalStrokes + " 畫）";
+              }, 1600);
+            } else {
+              // Step 2: briefly reveal faint full outline
+              peekLevel = 0;
+              peekBtn.textContent = "偷睇提示";
+              writer.showOutline();
+              statusEl.textContent = "偷睇底字中（1.4 秒後隱藏）";
+              setTimeout(function () {
+                if (token !== activeRenderToken || showOutline || (session.answered && !isReviewingDone)) return;
+                writer.hideOutline();
+                statusEl.textContent = "繼續憑記憶默寫（共 " + totalStrokes + " 畫）";
+              }, 1400);
+            }
+          });
+        }
         const wAudioBtn = document.getElementById("btn-w-audio");
         if (wAudioBtn) wAudioBtn.addEventListener("click", function () { speakJP(ex.say); });
         const wHookBtn = document.getElementById("btn-w-hook");
@@ -3070,26 +3297,46 @@
 
         progress.xp = (progress.xp || 0) + xpEarned;
         bumpStreak();
+
+        let nextStage = null;
+        let nextStageLabel = "";
+        let nextLesson = null;
+        let allThreeDone = false;
+
         if (session.lessonId) {
-          progress.completedLessons[session.lessonId] = true;
-          if (flawless) progress.flawlessLessons[session.lessonId] = true;
+          if (!progress.lessonStages) progress.lessonStages = {};
+          if (!progress.lessonStages[session.lessonId]) progress.lessonStages[session.lessonId] = { 1: false, 2: false, 3: false };
+          progress.lessonStages[session.lessonId][session.stageNum || 1] = true;
+          const sm = progress.lessonStages[session.lessonId];
+          allThreeDone = Boolean(sm[1] && sm[2] && sm[3]);
+          if (allThreeDone) progress.completedLessons[session.lessonId] = true;
+          if (flawless && (session.stageNum || 1) === 3) progress.flawlessLessons[session.lessonId] = true;
+
+          const curEntry = ALL_LESSONS.find(function (e) { return e.lesson.id === session.lessonId; });
+          if (curEntry && (session.stageNum || 1) < 3) {
+            nextStage = (session.stageNum || 1) + 1;
+            nextStageLabel = getStageLabels(curEntry.lesson)[nextStage];
+          } else {
+            const idx = ALL_LESSONS.findIndex(function (e) { return e.lesson.id === session.lessonId; });
+            if (idx >= 0 && idx + 1 < ALL_LESSONS.length) nextLesson = ALL_LESSONS[idx + 1];
+          }
         }
         saveProgress();
 
-        // Next lesson button
-        let nextLesson = null;
-        if (session.lessonId) {
-          const idx = ALL_LESSONS.findIndex(function (e) { return e.lesson.id === session.lessonId; });
-          if (idx >= 0 && idx + 1 < ALL_LESSONS.length) nextLesson = ALL_LESSONS[idx + 1];
-        }
-
         document.getElementById("session-progress-fill").style.width = "100%";
-        const stamp = flawless ? "./assets/icons/hanko-master.svg" : "./assets/icons/hanko-pass.svg";
+        const stamp = (flawless || allThreeDone) ? "./assets/icons/hanko-master.svg" : "./assets/icons/hanko-pass.svg";
+        const heading = session.lessonId
+          ? (allThreeDone ? "全 3 階段掌握完成！" : "階段 " + (session.stageNum || 1) + " / 3 完成！")
+          : (flawless ? "全對通關！" : "複習完成！");
+        const primaryCta = nextStage
+          ? '<button type="button" class="btn btn-primary" id="btn-sum-next-stage">進入階段 ' + nextStage + '：' + escHtml(nextStageLabel) + '</button>'
+          : (nextLesson ? '<button type="button" class="btn btn-primary" id="btn-sum-next">下一關：' + escHtml(nextLesson.lesson.title) + '</button>' : '');
+
         const main = document.getElementById("session-main");
         main.innerHTML = '<div class="summary-card">' +
           '<img class="scroll-banner-img" src="./assets/icons/scroll-banner.svg" alt="">' +
           '<img class="ui-icon ui-icon-xl" src="' + stamp + '" alt="">' +
-          '<h2>' + (flawless ? "全對通關！" : "本關完成！") + '</h2>' +
+          '<h2>' + heading + '</h2>' +
           '<p>' + escHtml(session.title) + ' — 今日連續打卡 ' + progress.streak + ' 日</p>' +
           '<div class="summary-stats">' +
           '<div class="sum-box"><div class="sum-val">+' + xpEarned + '</div><div class="sum-lbl">獲得 XP</div></div>' +
@@ -3097,12 +3344,14 @@
           '<div class="sum-box"><div class="sum-val">' + session.maxCombo + '</div><div class="sum-lbl">最高連擊</div></div>' +
           '</div>' +
           '<div class="summary-actions">' +
-          (nextLesson ? '<button type="button" class="btn btn-primary" id="btn-sum-next">下一關：' + escHtml(nextLesson.lesson.title) + '</button>' : '') +
+          primaryCta +
           '<button type="button" class="btn" id="btn-sum-map">返回關卡地圖</button>' +
           '</div></div>';
 
+        const nextStageBtn = document.getElementById("btn-sum-next-stage");
+        if (nextStageBtn) nextStageBtn.addEventListener("click", function () { startLessonById(session.lessonId, nextStage); });
         const nextBtn = document.getElementById("btn-sum-next");
-        if (nextBtn) nextBtn.addEventListener("click", function () { startLessonById(nextLesson.lesson.id); });
+        if (nextBtn) nextBtn.addEventListener("click", function () { startLessonById(nextLesson.lesson.id, 1); });
         document.getElementById("btn-sum-map").addEventListener("click", function () { showView("map"); });
       }
 
@@ -3420,8 +3669,22 @@
 
       /* ==================== EVENTS ==================== */
       document.getElementById("units-container").addEventListener("click", function (e) {
+        const pill = e.target.closest(".stage-pill");
+        if (pill) {
+          e.stopPropagation();
+          startLessonById(pill.dataset.lessonId, Number(pill.dataset.stage));
+          return;
+        }
         const node = e.target.closest("[data-lesson-id]");
-        if (node) startLessonById(node.dataset.lessonId);
+        if (node) startLessonById(node.dataset.lessonId, Number(node.dataset.stage) || 1);
+      });
+      document.getElementById("units-container").addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const node = e.target.closest(".lesson-node");
+        if (node && e.target === node) {
+          e.preventDefault();
+          startLessonById(node.dataset.lessonId, Number(node.dataset.stage) || 1);
+        }
       });
 
       document.getElementById("btn-life-mode").addEventListener("click", function () {

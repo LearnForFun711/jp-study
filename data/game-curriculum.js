@@ -291,14 +291,14 @@
     "ポ": ["ホ", "ボ", "モ"]
   };
 
-  /* 5 Units, 33 Lessons — every lesson directly playable / skippable */
+  /* 5 Units, 39 Lessons — every kana lesson has 3-5 target chars for full 3-stage mastery */
   const UNITS = [
     {
       id: "u1",
       num: 1,
       title: "平假名基礎",
       shortTitle: "Unit 1 平假名",
-      desc: "由母音開始逐行掌握 46 個平假名，每關融合選擇、聽力、配對與筆順書寫。",
+      desc: "每關 3–5 個平假名，分 3 階段掌握：認音字留尾筆、平片對應、從零純默寫。",
       skippable: false,
       lessons: [
         { id: "h-a", num: 1, title: "あ行・母音", kind: "hira", chars: ["あ", "い", "う", "え", "お"], review: [] },
@@ -308,8 +308,9 @@
         { id: "h-n", num: 5, title: "な行・鼻音", kind: "hira", chars: ["な", "に", "ぬ", "ね", "の"], review: ["た", "ち", "つ", "て", "と"] },
         { id: "h-h", num: 6, title: "は行・氣音", kind: "hira", chars: ["は", "ひ", "ふ", "へ", "ほ"], review: ["な", "に", "ぬ", "ね", "の"] },
         { id: "h-m", num: 7, title: "ま行・唇鼻音", kind: "hira", chars: ["ま", "み", "む", "め", "も"], review: ["は", "ひ", "ふ", "へ", "ほ"] },
-        { id: "h-yr", num: 8, title: "や行・ら行", kind: "hira", chars: ["や", "ゆ", "よ", "ら", "り", "る", "れ", "ろ"], review: ["ま", "み", "め"] },
-        { id: "h-w", num: 9, title: "わ行＋總複習", kind: "hira", chars: ["わ", "を", "ん"], review: ["あ", "き", "し", "つ", "ね", "ほ", "め", "る"] }
+        { id: "h-y", num: 8, title: "や行・半母音", kind: "hira", chars: ["や", "ゆ", "よ"], review: ["ま", "み", "め"] },
+        { id: "h-r", num: 9, title: "ら行・彈舌音", kind: "hira", chars: ["ら", "り", "る", "れ", "ろ"], review: ["や", "ゆ", "よ"] },
+        { id: "h-w", num: 10, title: "わ行＋總複習", kind: "hira", chars: ["わ", "を", "ん"], review: ["あ", "き", "し", "つ", "ね", "ほ", "め", "る"] }
       ]
     },
     {
@@ -317,7 +318,7 @@
       num: 2,
       title: "片假名基礎",
       shortTitle: "Unit 2 片假名",
-      desc: "外來語必備 46 個片假名，特別加入「平假／片假」互轉與筆順書寫。",
+      desc: "每關 3–5 個片假名，同樣分 3 階段徹底練熟平片互轉與從零默寫。",
       skippable: true,
       lessons: [
         { id: "k-a", num: 1, title: "ア行・母音", kind: "kata", chars: ["ア", "イ", "ウ", "エ", "オ"], review: [] },
@@ -327,8 +328,9 @@
         { id: "k-n", num: 5, title: "ナ行・鼻音", kind: "kata", chars: ["ナ", "ニ", "ヌ", "ネ", "ノ"], review: ["タ", "チ", "ツ", "テ", "ト"] },
         { id: "k-h", num: 6, title: "ハ行・氣音", kind: "kata", chars: ["ハ", "ヒ", "フ", "ヘ", "ホ"], review: ["ナ", "ニ", "ヌ", "ネ", "ノ"] },
         { id: "k-m", num: 7, title: "マ行・唇鼻音", kind: "kata", chars: ["マ", "ミ", "ム", "メ", "モ"], review: ["ハ", "ヒ", "フ", "ヘ", "ホ"] },
-        { id: "k-yr", num: 8, title: "ヤ行・ラ行", kind: "kata", chars: ["ヤ", "ユ", "ヨ", "ラ", "リ", "ル", "レ", "ロ"], review: ["マ", "ミ", "メ"] },
-        { id: "k-w", num: 9, title: "ワ行＋總複習", kind: "kata", chars: ["ワ", "ヲ", "ン"], review: ["ア", "ク", "シ", "ツ", "ソ", "ン", "フ", "ラ"] }
+        { id: "k-y", num: 8, title: "ヤ行・半母音", kind: "kata", chars: ["ヤ", "ユ", "ヨ"], review: ["マ", "ミ", "メ"] },
+        { id: "k-r", num: 9, title: "ラ行・彈舌音", kind: "kata", chars: ["ラ", "リ", "ル", "レ", "ロ"], review: ["ヤ", "ユ", "ヨ"] },
+        { id: "k-w", num: 10, title: "ワ行＋總複習", kind: "kata", chars: ["ワ", "ヲ", "ン"], review: ["ア", "ク", "シ", "ツ", "ソ", "ン", "フ", "ラ"] }
       ]
     },
     {
@@ -336,13 +338,14 @@
       num: 3,
       title: "易混淆字特訓",
       shortTitle: "Unit 3 易混淆",
-      desc: "集中攻克最容易撈亂嘅形似字組，透過干擾項辨別與逐筆書寫徹底分清。",
+      desc: "集中攻克最易撈亂嘅形似字組，每組 4–5 字完成 3 階段辨別與默寫。",
       skippable: true,
       lessons: [
         { id: "c-snt", num: 1, title: "シ・ン・ツ・ソ", kind: "confuse", chars: ["シ", "ン", "ツ", "ソ"], review: ["し", "ん", "つ", "そ"] },
         { id: "c-hira", num: 2, title: "わ・れ・ね・め・ぬ", kind: "confuse", chars: ["わ", "れ", "ね", "め", "ぬ"], review: ["る", "ろ"] },
-        { id: "c-kata", num: 3, title: "ク・タ・ケ・フ・ワ・ウ・ラ", kind: "confuse", chars: ["ク", "タ", "ケ", "フ", "ワ", "ウ", "ラ"], review: ["ア", "マ"] },
-        { id: "c-mix", num: 4, title: "綜合形似字總檢定", kind: "confuse", chars: ["シ", "ツ", "ン", "ソ", "わ", "れ", "ぬ", "め", "ク", "タ", "ワ", "ウ"], review: [] }
+        { id: "c-kata1", num: 3, title: "ク・タ・ケ・ア・マ", kind: "confuse", chars: ["ク", "タ", "ケ", "ア", "マ"], review: ["テ", "ヌ"] },
+        { id: "c-kata2", num: 4, title: "フ・ワ・ウ・ラ・ロ", kind: "confuse", chars: ["フ", "ワ", "ウ", "ラ", "ロ"], review: ["コ", "ヨ"] },
+        { id: "c-hira2", num: 5, title: "さ・き・ち・る・ろ", kind: "confuse", chars: ["さ", "き", "ち", "る", "ろ"], review: ["は", "ほ", "ま"] }
       ]
     },
     {
@@ -350,14 +353,17 @@
       num: 4,
       title: "濁音・半濁音・拗音",
       shortTitle: "Unit 4 濁音・拗音",
-      desc: "已有五十音基礎？可直接跳來此單元，掌握濁點、半濁圈與拼合拗音。",
+      desc: "已有五十音基礎？可直接跳來此單元，每組 5 個濁音／半濁音完成 3 次書寫。",
       skippable: true,
       lessons: [
-        { id: "d-gz", num: 1, title: "が・ざ行（平・片）", kind: "dakuten", groups: ["ga", "za"] },
-        { id: "d-db", num: 2, title: "だ・ば行（平・片）", kind: "dakuten", groups: ["da", "ba"] },
-        { id: "d-pa", num: 3, title: "ぱ行與濁音總複習", kind: "dakuten", groups: ["pa"], reviewGroups: ["ga", "za", "da", "ba"] },
-        { id: "y-1", num: 4, title: "拗音入門（きゃ・しゃ・ちゃ）", kind: "youon", indices: [0, 1, 2, 3, 4, 5, 6, 7, 8] },
-        { id: "y-2", num: 5, title: "拗音進階與濁拗音", kind: "youon", indices: [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] }
+        { id: "d-ga", num: 1, title: "が行（が〜ご）", kind: "dakuten", groups: ["ga"], chars: ["が", "ぎ", "ぐ", "げ", "ご"], review: ["か", "き", "く", "け", "こ"] },
+        { id: "d-za", num: 2, title: "ざ行（ざ〜ぞ）", kind: "dakuten", groups: ["za"], chars: ["ざ", "じ", "ず", "ぜ", "ぞ"], review: ["が", "ぎ", "し", "す"] },
+        { id: "d-da", num: 3, title: "だ行（だ〜ど）", kind: "dakuten", groups: ["da"], chars: ["だ", "ぢ", "づ", "で", "ど"], review: ["ざ", "じ", "ず", "た", "て"] },
+        { id: "d-ba", num: 4, title: "ば行（ば〜ぼ）", kind: "dakuten", groups: ["ba"], chars: ["ば", "び", "ぶ", "べ", "ぼ"], review: ["だ", "で", "は", "ひ", "ほ"] },
+        { id: "d-pa", num: 5, title: "ぱ行（ぱ〜ぽ）", kind: "dakuten", groups: ["pa"], chars: ["ぱ", "ぴ", "ぷ", "ぺ", "ぽ"], review: ["ば", "び", "ぶ", "べ", "ぼ"] },
+        { id: "y-1", num: 6, title: "拗音 1（きゃ・しゃ）", kind: "youon", indices: [0, 1, 2, 3, 4, 5] },
+        { id: "y-2", num: 7, title: "拗音 2（ちゃ・にゃ）", kind: "youon", indices: [6, 7, 8, 9, 10, 11] },
+        { id: "y-3", num: 8, title: "拗音 3（ひゃ・りゃ・濁拗）", kind: "youon", indices: [12, 13, 14, 15, 16, 17, 18, 19, 20] }
       ]
     },
     {
@@ -365,7 +371,7 @@
       num: 5,
       title: "外來語與 N5 核心單字",
       shortTitle: "Unit 5 外來語・N5",
-      desc: "將假名轉化為實戰閱讀力，熟記旅行常見外來語與高頻 N5 動詞、形容詞、日常詞。",
+      desc: "將假名轉化為實戰閱讀力，每組 3 階段掌握外來語與 N5 高頻單字。",
       skippable: true,
       lessons: [
         { id: "l-food", num: 1, title: "飲食外來語", kind: "loanword", group: "food" },

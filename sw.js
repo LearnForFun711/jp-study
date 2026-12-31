@@ -1,4 +1,4 @@
-const CACHE_VERSION = "jp-study-v6";
+const CACHE_VERSION = "jp-study-v7";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -11,6 +11,11 @@ const PRECACHE_ASSETS = [
   "./vendor/pdf.worker.min.js",
   "./data/kana-strokes.json",
   "./data/game-curriculum.js",
+  "./audio/jp-player.js",
+  "./audio/manifest.json",
+  "./audio/kana.mp3",
+  "./audio/words.mp3",
+  "./audio/phrases.mp3",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
@@ -162,7 +167,7 @@ self.addEventListener("fetch", function (event) {
       }
 
       if (cached) {
-        if (!canonicalUrl.toLowerCase().endsWith(".pdf")) {
+        if (!canonicalUrl.toLowerCase().endsWith(".pdf") && !canonicalUrl.toLowerCase().endsWith(".mp3")) {
           event.waitUntil(
             fetch(request)
               .then(function (resp) {
